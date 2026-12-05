@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Versión web interactiva del proyecto Cajas ejecutada con Python en el navegador.">
+    <title>Cajas Web</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://pyscript.net/releases/2026.7.3/core.css">
+    <script type="module" src="https://pyscript.net/releases/2026.7.3/core.js"></script>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <main class="app-shell">
+        <header class="project-heading">
+            <p class="eyebrow">Versión web</p>
+            <h1>Cajas</h1>
+            <div class="stack-tags" aria-label="Tecnologías utilizadas">
+                <span class="stack-tag stack-tag--python">Python</span>
+                <span class="stack-tag">PyScript</span>
+                <span class="stack-tag">Pyodide</span>
+                <span class="stack-tag">XindeX</span>
+                <span class="stack-tag stack-tag--terminal">Web CLI</span>
+            </div>
+            <p class="project-summary">
+                Exploración interactiva de estructuras anidadas, claves, posiciones y valores desde el navegador.
+                La aplicación CLI completa permanece disponible en su repositorio original.
+            </p>
+            <nav class="project-links" aria-label="Enlaces del proyecto">
+                <a href="https://github.com/deividqh/Cajas" target="_blank" rel="noopener">Versión CLI original</a>
+                <a href="https://github.com/deividqh/cajas_web" target="_blank" rel="noopener">Código de la versión web</a>
+            </nav>
+        </header>
+
+        <section class="terminal" aria-labelledby="terminal-title">
+            <div class="terminal-bar">
+                <div>
+                    <p class="terminal-kicker">Python en el navegador</p>
+                    <h2 id="terminal-title">Terminal Cajas</h2>
+                </div>
+                <span class="terminal-status" id="runtime-status" role="status" aria-live="polite">
+                    Cargando Python…
+                </span>
+            </div>
+
+            <pre id="terminal-output" class="terminal-output" tabindex="0" aria-live="polite">Preparando Cajas Web…</pre>
+
+            <form id="command-form" class="terminal-command" autocomplete="off">
+                <label for="command-input">Comando o respuesta</label>
+                <div class="terminal-command__row">
+                    <span aria-hidden="true">&gt;</span>
+                    <input
+                        id="command-input"
+                        name="command"
+                        type="text"
+                        placeholder="Escribe una opción, por ejemplo a.1"
+                        autocapitalize="off"
+                        autocorrect="off"
+                        spellcheck="false"
+                        disabled
+                    >
+                    <button id="command-submit" type="submit" disabled>Ejecutar</button>
+                </div>
+            </form>
+        </section>
+
+        <aside class="browser-note">
+            <strong>Sesión temporal</strong>
+            <p>
+                Los cambios se conservan mientras esta pestaña permanezca abierta. Al recargar se recupera la estructura de ejemplo.
+            </p>
+        </aside>
+    </main>
+
+    <noscript>Esta demostración necesita JavaScript para cargar Python en el navegador.</noscript>
+    <script type="py" src="./web_app.py" config="./pyscript.json"></script>
+</body>
+</html>

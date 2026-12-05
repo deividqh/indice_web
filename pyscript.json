@@ -1,0 +1,17 @@
+{
+    "packages": [
+        "colorama==0.4.6",
+        "pyfiglet==1.0.4"
+    ],
+    "files": {
+        "./web_terminal.py": "./web_terminal.py",
+        
+        "./XindeX/__init__.py": "./XindeX/__init__.py",
+        "./XindeX/classXindeX.py": "./XindeX/classXindeX.py",
+        "./XindeX/Franky.py": "./XindeX/Franky.py",
+        "./XindeX/Sdata.py": "./XindeX/Sdata.py",
+
+        "./acciones_cajas.py": "./acciones_cajas.py",
+        "./classCajasDraw.py": "./classCajasDraw.py"
+    }
+}
