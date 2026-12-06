@@ -1,0 +1,51 @@
+[
+    {
+        "titulo": "Conocer la estructura",
+        "accion": null,
+        "submenus": [
+            {"titulo": "Ver estructura de ejemplo", "accion": "ver_estructura_ejemplo", "submenus": []},
+            {"titulo": "Ver resumen", "accion": "ver_resumen_estructura", "submenus": []},
+            {"titulo": "Ver claves planas", "accion": "ver_claves_planas", "submenus": []},
+            {"titulo": "Ver índice clave-posición", "accion": "ver_indice_clave_posicion", "submenus": []},
+            {"titulo": "Ver valores actuales", "accion": "ver_valores_actuales", "submenus": []},
+            {"titulo": "Ver estado completo del objeto", "accion": "ver_estado_completo", "submenus": []}
+        ]
+    },
+    {
+        "titulo": "Consultar la estructura",
+        "accion": null,
+        "submenus": [
+            {"titulo": "Obtener fila", "accion": "obtener_fila", "submenus": []},
+            {"titulo": "Buscar posición de una clave", "accion": "buscar_posicion", "submenus": []},
+            {"titulo": "Obtener item por posición", "accion": "obtener_item_por_posicion", "submenus": []},
+            {"titulo": "Obtener valor por clave", "accion": "obtener_valor_por_clave", "submenus": []},
+            {"titulo": "Obtener valor por índice", "accion": "obtener_valor_por_indice", "submenus": []}
+        ]
+    },
+    {
+        "titulo": "Modificar los valores",
+        "accion": null,
+        "submenus": [
+            {"titulo": "Actualizar un valor", "accion": "iniciar_actualizacion", "submenus": []},
+            {"titulo": "Inicializar valores a None", "accion": "iniciar_valores_caja", "submenus": []},
+            {"titulo": "Restaurar valores originales", "accion": "restaurar_valores_originales", "submenus": []},
+            {"titulo": "Ver valores actuales", "accion": "ver_valores_actuales", "submenus": []}
+        ]
+    },
+    {
+        "titulo": "Recorridos e impresión",
+        "accion": null,
+        "submenus": [
+            {"titulo": "Ver base recursiva", "accion": "ver_base_recursiva", "submenus": []},
+            {"titulo": "Ver datos recursivos", "accion": "obtener_datos_recursivos", "submenus": []},
+            {"titulo": "Imprimir tabla de datos", "accion": "imprimir_tabla_datos", "submenus": []}
+        ]
+    },
+    {
+        "titulo": "Pruebas completas",
+        "accion": null,
+        "submenus": [
+            {"titulo": "Ejecutar prueba completa automática", "accion": "ejecutar_pruebas_completas", "submenus": []}
+        ]
+    }
+]

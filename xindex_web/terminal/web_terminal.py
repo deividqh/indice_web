@@ -4,11 +4,17 @@ from contextlib import redirect_stderr, redirect_stdout
 from typing import Any, Callable
 
 from pyscript import document, when
-from XindeX.classXindeX import Over_Main
-
+from xindex_web.xindex.classXindeX import Over_Main
+""" • Este archivo contiene la clase XindeXWebTerminal. Puedes copiarlo y usarlo exactamente igual en cualquier otro proyecto web futuro que utilice XindeX. 
+• La clase XindeXWebTerminal encapsula la lógica de la terminal web y la interacción con el DOM, 
+permitiendo que tu aplicación web se comunique con el motor XindeX sin depender de un bucle de entrada estándar."""
 
 class XindeXWebTerminal:
-    """Motor genérico para ejecutar menús XindeX en una terminal web con PyScript."""
+    """ 
+    ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+    Motor genérico para ejecutar menús XindeX en una terminal web con PyScript.
+    ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+    """
 
     ANSI_PATTERN = re.compile(r"\x1b(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
     DISABLED_PREFIXES = ("=>", "[")
@@ -55,10 +61,10 @@ class XindeXWebTerminal:
         """Elimina códigos ANSI (Colorama) y retornos de carro."""
         return self.ANSI_PATTERN.sub("", str(value)).replace("\r", "")
 
-    def capture_output(
-        self, callback: Callable[..., Any], *args: Any, **kwargs: Any
-    ) -> tuple[Any, str]:
-        """Ejecuta una función capturando todo lo que imprime por stdout/stderr."""
+    def capture_output( self, callback: Callable[..., Any], *args: Any, **kwargs: Any  ) -> tuple[Any, str]:
+        """
+        Ejecuta una función capturando todo lo que imprime por stdout/stderr.
+        """
         buffer = io.StringIO()
         with redirect_stdout(buffer), redirect_stderr(buffer):
             result = callback(*args, **kwargs)
@@ -85,6 +91,59 @@ class XindeXWebTerminal:
         self._pending_callback = next_callback
         self.command_input.placeholder = prompt
         print(f"{prompt}\nEscribe 'cancelar' para volver al menú.")
+
+    def ask_and_validate(
+        self,
+        prompt: str,
+        action_callback: Callable[[str], bool],
+    ) -> None:
+        """Pide un dato y repite la pregunta mientras la accion devuelva False."""
+
+        # ■ La terminal controla la pregunta; el callback decide si el dato es valido.
+        def _process_answer(answer: str) -> None:
+            if not action_callback(answer.strip()):
+                self.ask_user(prompt, _process_answer)
+
+        self.ask_user(prompt, _process_answer)
+
+    def ask_steps(
+        self,
+        steps: list[dict[str, Any]],
+        on_complete: Callable[[dict[str, str]], Any],
+    ) -> None:
+        """Ejecuta una secuencia genérica de preguntas y validaciones."""
+        answers: dict[str, str] = {}
+
+        # ■ Cada paso conoce su pregunta; la terminal solo coordina el orden.
+        def _start_step(step_index: int) -> None:
+            if step_index >= len(steps):
+                on_complete(answers)
+                return
+
+            step = steps[step_index]
+            prompt = step["prompt"]
+            retry_prompt = step.get("retry_prompt", prompt)
+            answer_name = step["name"]
+            validator = step.get("validator")
+            on_valid = step.get("on_valid")
+            strip_answer = step.get("strip", True)
+
+            def _process_answer(raw_answer: str) -> None:
+                answer = raw_answer.strip() if strip_answer else raw_answer
+
+                if validator is not None and not validator(answer):
+                    self.ask_user(retry_prompt, _process_answer)
+                    return
+
+                answers[answer_name] = answer
+                if on_valid is not None:
+                    on_valid(answer)
+
+                _start_step(step_index + 1)
+
+            self.ask_user(prompt, _process_answer)
+
+        _start_step(0)
 
     def cancel_pending(self) -> None:
         """Cancela cualquier pregunta pendiente y restaura el estado normal."""

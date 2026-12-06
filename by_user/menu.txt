@@ -1,0 +1,24 @@
+Conocer la estructura
+    Ver estructura de ejemplo ► ver_estructura_ejemplo
+    Ver resumen ► ver_resumen_estructura
+    Ver claves planas ► ver_claves_planas
+    Ver índice clave-posición ► ver_indice_clave_posicion
+    Ver valores actuales ► ver_valores_actuales
+    Ver estado completo del objeto ► ver_estado_completo
+Consultar la estructura
+    Obtener fila ► obtener_fila
+    Buscar posición de una clave ► buscar_posicion
+    Obtener item por posición ► obtener_item_por_posicion
+    Obtener valor por clave ► obtener_valor_por_clave
+    Obtener valor por índice ► obtener_valor_por_indice
+Modificar los valores
+    Actualizar un valor ► iniciar_actualizacion
+    Inicializar valores a None ► iniciar_valores_caja
+    Restaurar valores originales ► restaurar_valores_originales
+    Ver valores actuales ► ver_valores_actuales
+Recorridos e impresión
+    Ver base recursiva ► ver_base_recursiva
+    Ver datos recursivos ► obtener_datos_recursivos
+    Imprimir tabla de datos ► imprimir_tabla_datos
+Pruebas completas
+    Ejecutar prueba completa automática ► ejecutar_pruebas_completas

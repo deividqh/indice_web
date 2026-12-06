@@ -2293,8 +2293,8 @@ class Over_Main(XindeX):
 
 # 0 ■ ■ ■ ■ CREO UN ARCHIVO over_main.py y escribo en él el bloque de código siguiente 
 #           para crear un XindeX básico. 
-from XindeX.classXindeX import Over_Main       
-from XindeX.Sdata import Sdata  # ■ (OPCIONAL PERO RECOMENDADO) Para pedir datos Seguros al usuario .
+from xindex_web.xindex.classXindeX import Over_Main
+from xindex_web.xindex.Sdata import Sdata  # ■ (OPCIONAL) Para pedir datos seguros al usuario.
     
 # 1 ■ ■ ■ ■ CREO LOS MENUS Y SUS FUNCIONES ASOCIADAS 
 Menu1 = The_X_Men.addX(titulo='menu_principal', padre=None , ipadre=None, 

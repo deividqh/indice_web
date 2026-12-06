@@ -4,14 +4,18 @@
         "pyfiglet==1.0.4"
     ],
     "files": {
-        "./web_terminal.py": "./web_terminal.py",
-        
-        "./XindeX/__init__.py": "./XindeX/__init__.py",
-        "./XindeX/classXindeX.py": "./XindeX/classXindeX.py",
-        "./XindeX/Franky.py": "./XindeX/Franky.py",
-        "./XindeX/Sdata.py": "./XindeX/Sdata.py",
-
-        "./acciones_cajas.py": "./acciones_cajas.py",
-        "./classCajasDraw.py": "./classCajasDraw.py"
+        "./xindex_web/__init__.py": "./xindex_web/__init__.py",
+        "./xindex_web/xindex/__init__.py": "./xindex_web/xindex/__init__.py",
+        "./xindex_web/xindex/classXindeX.py": "./xindex_web/xindex/classXindeX.py",
+        "./xindex_web/xindex/Franky.py": "./xindex_web/xindex/Franky.py",
+        "./xindex_web/xindex/Sdata.py": "./xindex_web/xindex/Sdata.py",
+        "./xindex_web/terminal/__init__.py": "./xindex_web/terminal/__init__.py",
+        "./xindex_web/terminal/prep_menu.py": "./xindex_web/terminal/prep_menu.py",
+        "./xindex_web/terminal/web_terminal.py": "./xindex_web/terminal/web_terminal.py",
+        "./by_user/__init__.py": "./by_user/__init__.py",
+        "./by_user/acciones_by_user.py": "./by_user/acciones_by_user.py",
+        "./by_user/classCajasDraw.py": "./by_user/classCajasDraw.py",
+        "./by_user/menu.json": "./by_user/menu.json",
+        "./by_user/menu.txt": "./by_user/menu.txt"
     }
 }

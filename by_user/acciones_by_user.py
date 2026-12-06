@@ -1,7 +1,8 @@
 import copy
 from pprint import pprint
+from typing import Any, Callable
 
-from classCajasDraw import CajasDraw
+from .classCajasDraw import CajasDraw
 
 
 # Estructura usada en todas las opciones de la demostración web.
@@ -20,6 +21,11 @@ def crear_cajas() -> CajasDraw:
     """
     # La clase conserva la estructura original y una copia con los valores.
     return CajasDraw(listaEstructura=LISTA_ESTRUCTURA_EJEMPLO)
+
+
+def crear_objeto() -> CajasDraw:
+    """Punto de entrada genérico que web_app usa para crear el modelo actual."""
+    return crear_cajas()
 
 
 def ver_estructura_ejemplo(cajas: CajasDraw) -> None:
@@ -356,3 +362,123 @@ def validar_indice(texto_indice: str, limite: int) -> int | None:
 
     print(f"Índice fuera de rango. Usa un valor entre 0 y {limite - 1}.")
     return None
+
+
+class AccionesByUser:
+    """Proveedor de métodos que XindeX puede localizar por su nombre."""
+
+    def __init__(self, cajas: CajasDraw, terminal: Any) -> None:
+        # ■ El proveedor conserva las instancias sin convertirlas en variables globales.
+        self.cajas = cajas
+        self.terminal = terminal
+
+    def _pedir_dato(
+        self,
+        prompt: str,
+        action_function: Callable[[CajasDraw, str], bool],
+    ) -> None:
+        """Conecta una acción de Cajas con la pregunta genérica de la terminal."""
+
+        def _process_answer(answer: str) -> bool:
+            return action_function(self.cajas, answer)
+
+        self.terminal.ask_and_validate(prompt, _process_answer)
+
+    # ■ Los métodos públicos coinciden con los nombres escritos en menu.txt.
+    # ■ XindeX mostrará estos nombres en vez de mostrar <lambda>.
+    def ver_estructura_ejemplo(self) -> None:
+        ver_estructura_ejemplo(self.cajas)
+
+    def ver_resumen_estructura(self) -> None:
+        ver_resumen_estructura(self.cajas)
+
+    def ver_claves_planas(self) -> None:
+        ver_claves_planas(self.cajas)
+
+    def ver_indice_clave_posicion(self) -> None:
+        ver_indice_clave_posicion(self.cajas)
+
+    def ver_valores_actuales(self) -> None:
+        ver_valores_actuales(self.cajas)
+
+    def ver_estado_completo(self) -> None:
+        ver_estado_completo(self.cajas)
+
+    def obtener_fila(self) -> None:
+        self._pedir_dato("Introduce el índice de la fila", obtener_fila)
+
+    def buscar_posicion(self) -> None:
+        self._pedir_dato(
+            "Introduce la clave, por ejemplo c:0",
+            buscar_posicion,
+        )
+
+    def obtener_item_por_posicion(self) -> None:
+        self._pedir_dato(
+            "Introduce una ruta, por ejemplo 0.1.0.1",
+            obtener_item_por_posicion,
+        )
+
+    def obtener_valor_por_clave(self) -> None:
+        self._pedir_dato(
+            "Introduce la clave que quieres consultar",
+            obtener_valor_por_clave,
+        )
+
+    def obtener_valor_por_indice(self) -> None:
+        self._pedir_dato(
+            "Introduce el índice de la clave",
+            obtener_valor_por_indice,
+        )
+
+    def iniciar_actualizacion(self) -> None:
+        """Describe la actualización; web_terminal ejecuta y repite sus pasos."""
+        steps = [
+            {
+                "name": "clave",
+                "prompt": "Introduce la clave que quieres actualizar:",
+                "retry_prompt": "Vuelve a introducir una clave válida:",
+                "validator": self._validar_clave,
+                "on_valid": self._mostrar_clave_seleccionada,
+            },
+            {
+                "name": "nuevo_valor",
+                "prompt": "Introduce el nuevo valor:",
+                # El valor se conserva tal como lo escribió el usuario.
+                "strip": False,
+            },
+        ]
+        self.terminal.ask_steps(steps, self._completar_actualizacion)
+
+    def _validar_clave(self, clave: str) -> bool:
+        """Delega la validación en la función específica de Cajas."""
+        return validar_clave(self.cajas, clave)
+
+    def _mostrar_clave_seleccionada(self, clave: str) -> None:
+        print(f"Clave seleccionada: {clave}")
+
+    def _completar_actualizacion(self, answers: dict[str, str]) -> None:
+        """Actualiza Cajas cuando la terminal ya ha recogido los dos datos."""
+        actualizar_valor(
+            self.cajas,
+            answers["clave"],
+            answers["nuevo_valor"],
+        )
+
+    def iniciar_valores_caja(self) -> None:
+        iniciar_valores_caja(self.cajas)
+
+    def restaurar_valores_originales(self) -> None:
+        restaurar_valores_originales(self.cajas)
+
+    def ver_base_recursiva(self) -> None:
+        ver_base_recursiva(self.cajas)
+
+    def obtener_datos_recursivos(self) -> None:
+        obtener_datos_recursivos(self.cajas)
+
+    def imprimir_tabla_datos(self) -> None:
+        imprimir_tabla_datos(self.cajas)
+
+    def ejecutar_pruebas_completas(self) -> bool:
+        return ejecutar_pruebas_completas(self.cajas)
