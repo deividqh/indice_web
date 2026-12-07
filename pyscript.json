@@ -11,10 +11,12 @@
         "./xindex_web/xindex/Sdata.py": "./xindex_web/xindex/Sdata.py",
         "./xindex_web/terminal/__init__.py": "./xindex_web/terminal/__init__.py",
         "./xindex_web/terminal/prep_menu.py": "./xindex_web/terminal/prep_menu.py",
+        "./xindex_web/terminal/formulario_terminal.py": "./xindex_web/terminal/formulario_terminal.py",
         "./xindex_web/terminal/web_terminal.py": "./xindex_web/terminal/web_terminal.py",
+
         "./by_user/__init__.py": "./by_user/__init__.py",
         "./by_user/acciones_by_user.py": "./by_user/acciones_by_user.py",
-        "./by_user/classCajasDraw.py": "./by_user/classCajasDraw.py",
+        "./by_user/Franky.py": "./by_user/Franky.py",
         "./by_user/menu.json": "./by_user/menu.json",
         "./by_user/menu.txt": "./by_user/menu.txt"
     }

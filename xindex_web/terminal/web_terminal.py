@@ -4,6 +4,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from typing import Any, Callable
 
 from pyscript import document, when
+from xindex_web.terminal.formulario_terminal import FormularioTerminal
 from xindex_web.xindex.classXindeX import Over_Main
 """ • Este archivo contiene la clase XindeXWebTerminal. Puedes copiarlo y usarlo exactamente igual en cualquier otro proyecto web futuro que utilice XindeX. 
 • La clase XindeXWebTerminal encapsula la lógica de la terminal web y la interacción con el DOM, 
@@ -54,6 +55,10 @@ class XindeXWebTerminal:
         # Motor XindeX sin bucle input()
         self.menu = Over_Main(tipo_index=tipo_index, b_mode_all=True, b_loop=True)
 
+        # ■ El formulario es genérico y no conoce ni XindeX ni el objeto del usuario.
+        self.formulario = FormularioTerminal()
+        self._active_form_title = ""
+
         # Estado para conversaciones de varios pasos: almacena la función que procesará la respuesta
         self._pending_callback: Callable[[str], None] | None = None
 
@@ -92,58 +97,136 @@ class XindeXWebTerminal:
         self.command_input.placeholder = prompt
         print(f"{prompt}\nEscribe 'cancelar' para volver al menú.")
 
+    def ask_form(
+        self,
+        title: str,
+        fields: list[dict[str, Any]],
+        on_complete: Callable[[dict[str, str]], Any],
+        description: str = "",
+        submit_label: str = "Ejecutar",
+    ) -> None:
+        """Abre el panel inferior y conserva la terminal como historial."""
+        self._active_form_title = title
+        self.command_input.disabled = True
+        self.command_submit.disabled = True
+        self.append_output(
+            f"Acción pendiente: {title}.\nCompleta los datos en el panel inferior."
+        )
+
+        self.formulario.open(
+            title=title,
+            fields=fields,
+            description=description,
+            submit_label=submit_label,
+            on_submit=lambda answers: self._complete_form(on_complete, answers),
+            on_cancel=self._cancel_form,
+        )
+
+    def _complete_form(
+        self,
+        callback: Callable[[dict[str, str]], Any],
+        answers: dict[str, str],
+    ) -> bool:
+        """Ejecuta la acción, muestra su salida y recupera la caja de comandos."""
+        try:
+            result, output = self.capture_output(callback, answers)
+        except Exception as error:
+            self.formulario.alert.textContent = f"No se pudo ejecutar la acción: {error}"
+            self.formulario.alert.hidden = False
+            return False
+
+        if output:
+            self.append_output(output)
+
+        if result is False:
+            self.formulario.alert.textContent = (
+                output.strip() or "Revisa los datos antes de continuar."
+            )
+            self.formulario.alert.hidden = False
+            return False
+
+        self.append_output(f"Acción completada: {self._active_form_title}.")
+        self._restore_command_input()
+        return True
+
+    def _cancel_form(self) -> None:
+        """Anula por completo el comando asociado al formulario abierto."""
+        title = self._active_form_title or "acción pendiente"
+        self.append_output(f"Acción cancelada: {title}.")
+        self._restore_command_input()
+
+    def _restore_command_input(self) -> None:
+        """Devuelve el foco y el estado normal a la terminal."""
+        self._active_form_title = ""
+        self.command_input.disabled = False
+        self.command_submit.disabled = False
+        self.command_input.placeholder = self.default_placeholder
+        self.command_input.focus()
+
     def ask_and_validate(
         self,
         prompt: str,
         action_callback: Callable[[str], bool],
+        title: str = "Completar acción",
+        description: str = "",
+        example: str = "",
+        field_type: str = "text",
+        submit_label: str = "Ejecutar",
+        required: bool = True,
     ) -> None:
-        """Pide un dato y repite la pregunta mientras la accion devuelva False."""
+        """Presenta una acción de un solo dato en el panel inferior."""
 
-        # ■ La terminal controla la pregunta; el callback decide si el dato es valido.
-        def _process_answer(answer: str) -> None:
-            if not action_callback(answer.strip()):
-                self.ask_user(prompt, _process_answer)
+        def _complete(answers: dict[str, str]) -> bool:
+            return action_callback(answers["value"])
 
-        self.ask_user(prompt, _process_answer)
+        self.ask_form(
+            title=title,
+            description=description,
+            submit_label=submit_label,
+            fields=[
+                {
+                    "name": "value",
+                    "label": prompt.rstrip(":"),
+                    "example": example,
+                    "type": field_type,
+                    "required": required,
+                }
+            ],
+            on_complete=_complete,
+        )
 
     def ask_steps(
         self,
         steps: list[dict[str, Any]],
         on_complete: Callable[[dict[str, str]], Any],
+        title: str = "Completar acción",
+        description: str = "",
+        submit_label: str = "Ejecutar",
     ) -> None:
-        """Ejecuta una secuencia genérica de preguntas y validaciones."""
-        answers: dict[str, str] = {}
+        """Muestra todos los pasos juntos como campos del mismo formulario."""
+        fields = []
+        for step in steps:
+            fields.append(
+                {
+                    "name": step["name"],
+                    "label": step.get("label", step["prompt"].rstrip(":")),
+                    "example": step.get("example", ""),
+                    "type": step.get("type", "text"),
+                    "options": step.get("options", []),
+                    "value": step.get("value", ""),
+                    "required": step.get("required", step.get("validator") is not None),
+                    "validator": step.get("validator"),
+                    "strip": step.get("strip", True),
+                }
+            )
 
-        # ■ Cada paso conoce su pregunta; la terminal solo coordina el orden.
-        def _start_step(step_index: int) -> None:
-            if step_index >= len(steps):
-                on_complete(answers)
-                return
-
-            step = steps[step_index]
-            prompt = step["prompt"]
-            retry_prompt = step.get("retry_prompt", prompt)
-            answer_name = step["name"]
-            validator = step.get("validator")
-            on_valid = step.get("on_valid")
-            strip_answer = step.get("strip", True)
-
-            def _process_answer(raw_answer: str) -> None:
-                answer = raw_answer.strip() if strip_answer else raw_answer
-
-                if validator is not None and not validator(answer):
-                    self.ask_user(retry_prompt, _process_answer)
-                    return
-
-                answers[answer_name] = answer
-                if on_valid is not None:
-                    on_valid(answer)
-
-                _start_step(step_index + 1)
-
-            self.ask_user(prompt, _process_answer)
-
-        _start_step(0)
+        self.ask_form(
+            title=title,
+            description=description,
+            submit_label=submit_label,
+            fields=fields,
+            on_complete=on_complete,
+        )
 
     def cancel_pending(self) -> None:
         """Cancela cualquier pregunta pendiente y restaura el estado normal."""
@@ -252,6 +335,8 @@ class XindeXWebTerminal:
             dicc_respuesta=response,
             titulo_menu=self.menu.menu_dvd.titulo,
         )
+        if self.formulario.is_open:
+            return output
         return output or f"Comando procesado: {normalized}"
 
     def start(self, init_callback: Callable[[], Any] | None = None) -> None:

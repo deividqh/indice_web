@@ -1,24 +1,35 @@
-Conocer la estructura
-    Ver estructura de ejemplo ► ver_estructura_ejemplo
-    Ver resumen ► ver_resumen_estructura
-    Ver claves planas ► ver_claves_planas
-    Ver índice clave-posición ► ver_indice_clave_posicion
-    Ver valores actuales ► ver_valores_actuales
-    Ver estado completo del objeto ► ver_estado_completo
-Consultar la estructura
-    Obtener fila ► obtener_fila
-    Buscar posición de una clave ► buscar_posicion
-    Obtener item por posición ► obtener_item_por_posicion
-    Obtener valor por clave ► obtener_valor_por_clave
-    Obtener valor por índice ► obtener_valor_por_indice
-Modificar los valores
-    Actualizar un valor ► iniciar_actualizacion
-    Inicializar valores a None ► iniciar_valores_caja
-    Restaurar valores originales ► restaurar_valores_originales
-    Ver valores actuales ► ver_valores_actuales
-Recorridos e impresión
-    Ver base recursiva ► ver_base_recursiva
-    Ver datos recursivos ► obtener_datos_recursivos
-    Imprimir tabla de datos ► imprimir_tabla_datos
-Pruebas completas
-    Ejecutar prueba completa automática ► ejecutar_pruebas_completas
+F_RANK_Y ► info_TABLERO
+    Como empezar ► info_begin
+    Crear tablero Franky ► crear_tablero
+    Inicializar tablero ► iniciar_tablero
+
+IMPRIMIR TABLERO ► info_IMPRIMIR
+    Imprimir modo MAX ► print_max
+    Imprimir modo literal o mosaico ► print_literal
+    Imprimir modo FIXED ► print_fixed
+    Imprimir con lista de anchos ► print_personal
+    Imprimir desde una fila hasta otra ► print_from_to
+OBTENER DATOS DEL TABLERO ► info_GETTING
+    Obtener filas ► get_fila
+    Obtener columnas ► get_columna
+    Obtener celda por fila y columna ► get_fila_columna
+    Obtener valor u objeto por nombre de celda ► get_celda
+    Obtener matriz de valores ► get_matriz_values
+INSERTAR DATOS ► info_push
+    Insertar matriz ► matriz_to_tablero
+    Insertar lista ► push_lista
+    Mismo valor sobre una fila ► push_valor_over_fila
+    Mismo valor sobre una columna ► push_valor_over_columna
+    Insertar 1 valor por nombre de celda ► push_celda
+    Insertar 1 valor por fila y columna ► push_fila_columna
+BORRAR DATOS ► info_DEL
+    Borrar Contenido de una fila ► del_fila
+    Borrar Contenido de una columna ► del_columna
+    Borrar Contenido de una celda ► del_celda
+ACCIONES SOBRE EL TABLERO
+    Push matriz de ejemplo sobre el Tablero ► push_masivo
+    Ver datos generales ► get_datos_generales
+    Cambiar cabecera ► cambia_cabecera
+    Cambiar pie ► cambia_pie
+    Cambiar tipo de marco ► set_estilo_marco
+    Swap Modo de Ejecución ► mode_excel

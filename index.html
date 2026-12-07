@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Versión web interactiva del proyecto Cajas ejecutada con Python en el navegador.">
-    <title>Cajas Web</title>
+    <meta name="description" content="Versión web interactiva de Franky ejecutada con Python en el navegador.">
+    <title>Franky Web</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -16,7 +16,7 @@
     <main class="app-shell">
         <header class="project-heading">
             <p class="eyebrow">Versión web</p>
-            <h1>Cajas</h1>
+            <h1>Franky</h1>
             <div class="stack-tags" aria-label="Tecnologías utilizadas">
                 <span class="stack-tag stack-tag--python">Python</span>
                 <span class="stack-tag">PyScript</span>
@@ -25,12 +25,12 @@
                 <span class="stack-tag stack-tag--terminal">Web CLI</span>
             </div>
             <p class="project-summary">
-                Exploración interactiva de estructuras anidadas, claves, posiciones y valores desde el navegador.
+                Tableros interactivos con celdas, rangos, impresión y operaciones de datos desde el navegador.
                 La aplicación CLI completa permanece disponible en su repositorio original.
             </p>
             <nav class="project-links" aria-label="Enlaces del proyecto">
-                <a href="https://github.com/deividqh/Cajas" target="_blank" rel="noopener">Versión CLI original</a>
-                <a href="https://github.com/deividqh/cajas_web" target="_blank" rel="noopener">Código de la versión web</a>
+                <a href="https://github.com/deividqh" target="_blank" rel="noopener">Proyectos originales</a>
+                <a href="https://github.com/deividqh/indice_web" target="_blank" rel="noopener">Código de la versión web</a>
             </nav>
         </header>
 
@@ -38,14 +38,62 @@
             <div class="terminal-bar">
                 <div>
                     <p class="terminal-kicker">Python en el navegador</p>
-                    <h2 id="terminal-title">Terminal Cajas</h2>
+                    <h2 id="terminal-title">Terminal Franky</h2>
                 </div>
                 <span class="terminal-status" id="runtime-status" role="status" aria-live="polite">
                     Cargando Python…
                 </span>
             </div>
 
-            <pre id="terminal-output" class="terminal-output" tabindex="0" aria-live="polite">Preparando Cajas Web…</pre>
+            <pre id="terminal-output" class="terminal-output" tabindex="0" aria-live="polite">Preparando Franky Web…</pre>
+
+            <div
+                id="terminal-form-layer"
+                class="terminal-form-layer"
+                aria-hidden="true"
+                hidden
+            >
+                <button
+                    id="terminal-form-backdrop"
+                    class="terminal-form-backdrop"
+                    type="button"
+                    aria-label="Cancelar la acción pendiente"
+                ></button>
+
+                <section
+                    class="terminal-form-panel"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="action-form-title"
+                >
+                    <header class="terminal-form-panel__header">
+                        <div>
+                            <p class="terminal-form-panel__path">Franky / Acción</p>
+                            <h3 id="action-form-title">Completar acción</h3>
+                            <p id="action-form-description" class="terminal-form-panel__description"></p>
+                        </div>
+                        <button id="action-close" class="terminal-form-panel__close" type="button" aria-label="Cerrar">×</button>
+                    </header>
+
+                    <form id="action-form" class="action-form" novalidate>
+                        <p id="action-form-alert" class="action-form__alert" role="alert" hidden></p>
+                        <div id="action-fields" class="action-fields"></div>
+
+                        <div id="discard-confirm" class="discard-confirm" role="alert" hidden>
+                            <p>Hay datos sin guardar. ¿Quieres descartarlos?</p>
+                            <div>
+                                <button id="discard-continue" type="button">Seguir editando</button>
+                                <button id="discard-confirm-button" type="button">Descartar</button>
+                            </div>
+                        </div>
+
+                        <footer class="action-form__footer">
+                            <button id="action-cancel" class="button-secondary" type="button">Cancelar</button>
+                            <button id="action-submit" class="button-primary" type="submit">Ejecutar</button>
+                        </footer>
+                    </form>
+                </section>
+            </div>
 
             <form id="command-form" class="terminal-command" autocomplete="off">
                 <label for="command-input">Comando o respuesta</label>
@@ -69,7 +117,7 @@
         <aside class="browser-note">
             <strong>Sesión temporal</strong>
             <p>
-                Los cambios se conservan mientras esta pestaña permanezca abierta. Al recargar se recupera la estructura de ejemplo.
+                Los cambios se conservan mientras esta pestaña permanezca abierta. Al recargar se recupera el tablero inicial.
             </p>
         </aside>
     </main>

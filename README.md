@@ -2,7 +2,7 @@
 
 Aplicación web reutilizable para convertir un menú externo en un menú XindeX y ejecutar acciones Python desde el navegador mediante PyScript.
 
-El proyecto incluye una demostración basada en `CajasDraw`, pero el motor web no depende de esa clase. Para probar otro modelo, la mayor parte del trabajo se realiza dentro de `by_user/`.
+El proyecto incluye una demostración basada en `F_r_a_n_k_y`, pero el motor web no depende de esa clase. Para probar otro modelo, la mayor parte del trabajo se realiza dentro de `by_user/`.
 
 ## Estructura del proyecto
 
@@ -18,12 +18,13 @@ indice_web/
 │   ├── terminal/
 │   │   ├── __init__.py
 │   │   ├── prep_menu.py
+│   │   ├── formulario_terminal.py
 │   │   └── web_terminal.py
 │   └── css/
 │       └── styles.css
 ├── by_user/
 │   ├── __init__.py
-│   ├── classCajasDraw.py
+│   ├── Franky.py
 │   ├── acciones_by_user.py
 │   ├── menu.txt
 │   └── menu.json
@@ -39,9 +40,11 @@ indice_web/
 | Ruta | Responsabilidad | ¿Se cambia para otro proyecto? |
 |---|---|---:|
 | `xindex_web/xindex/` | Motor original de XindeX. | No |
-| `xindex_web/terminal/` | Lectura del menú, preguntas al usuario y adaptación web. | No |
+| `xindex_web/terminal/prep_menu.py` | Lectura y conversión del menú externo. | No |
+| `xindex_web/terminal/web_terminal.py` | Coordinación entre XindeX, la salida y los formularios. | No |
+| `xindex_web/terminal/formulario_terminal.py` | Panel inferior genérico, campos, errores y cancelación. | No |
 | `xindex_web/css/` | Apariencia de la terminal. | Opcional |
-| `by_user/classCajasDraw.py` | Modelo utilizado en la demostración actual. | Sí |
+| `by_user/Franky.py` | Modelo utilizado en la demostración actual. | Sí |
 | `by_user/acciones_by_user.py` | Acciones, validaciones y flujos del proyecto actual. | Sí |
 | `by_user/menu.txt` | Jerarquía y nombres de acciones del menú. | Sí |
 | `by_user/menu.json` | Representación alternativa del menú. | Opcional |
@@ -67,6 +70,8 @@ prep_menu.py crea los menús mediante XindeX.addX()
 web_terminal.py recibe los comandos del usuario
     ↓
 AccionesByUser ejecuta el método indicado en menu.txt
+    ↓
+si necesita datos, formulario_terminal.py muestra todos los campos
     ↓
 el modelo consulta o modifica sus datos
 ```
@@ -97,7 +102,7 @@ La primera carga puede tardar porque el navegador debe descargar e inicializar P
 
 ## Archivos que hay que cambiar para usar otra clase
 
-Para sustituir Cajas por otro modelo hay que modificar principalmente:
+Para sustituir Franky por otro modelo hay que modificar principalmente:
 
 1. El archivo del modelo dentro de `by_user/`.
 2. `by_user/acciones_by_user.py`.
@@ -159,7 +164,7 @@ Si el método no existe, la opción se conserva en el menú, pero su acción que
 
 ## Ejemplo completo con otra clase
 
-El siguiente ejemplo sustituye Cajas por una lista de tareas sencilla.
+El siguiente ejemplo sustituye Franky por una lista de tareas sencilla.
 
 ### 1. Crear el modelo
 
@@ -192,7 +197,7 @@ class ListaTareas:
 Si se crea este archivo con un nombre nuevo, debe sustituirse en `pyscript.json`:
 
 ```text
-./by_user/classCajasDraw.py
+./by_user/Franky.py
 ```
 
 por:
@@ -237,7 +242,7 @@ class AccionesByUser:
 
 ### 3. Acción que pide un dato
 
-Para añadir una tarea, la terminal se encarga de preguntar y repetir. La validación permanece en el archivo del usuario:
+Para añadir una tarea, la terminal abre el panel inferior. La validación permanece en el archivo del usuario:
 
 ```python
 class AccionesByUser:
@@ -245,8 +250,11 @@ class AccionesByUser:
 
     def anadir_tarea(self):
         self.terminal.ask_and_validate(
-            "Introduce la descripción de la tarea:",
+            "Descripción de la tarea",
             self._guardar_tarea,
+            title="Añadir tarea",
+            example="Revisar el informe",
+            submit_label="Añadir tarea",
         )
 
     def _guardar_tarea(self, descripcion):
@@ -260,14 +268,14 @@ class AccionesByUser:
 
 El callback devuelve:
 
-- `True` cuando el dato es válido y termina la pregunta.
-- `False` cuando debe volver a preguntarse.
+- `True` cuando el dato es válido y el panel puede cerrarse.
+- `False` cuando debe mostrar el error y mantener el panel abierto.
 
-El usuario puede escribir `cancelar` en cualquier pregunta.
+El usuario puede cancelar desde el panel. Si ya escribió datos, debe confirmar que quiere descartarlos.
 
 ### 4. Acción con varios pasos
 
-Para modificar una tarea necesitamos primero el índice y después la nueva descripción:
+Para modificar una tarea necesitamos el índice y la nueva descripción. Ambos aparecen juntos:
 
 ```python
 class AccionesByUser:
@@ -277,16 +285,26 @@ class AccionesByUser:
         pasos = [
             {
                 "name": "indice",
-                "prompt": "Introduce el índice:",
+                "prompt": "Índice de la tarea",
+                "type": "number",
+                "example": "0",
                 "validator": self._validar_indice,
             },
             {
                 "name": "descripcion",
-                "prompt": "Introduce la nueva descripción:",
+                "prompt": "Nueva descripción",
+                "example": "Publicar el informe",
+                "required": True,
             },
         ]
 
-        self.terminal.ask_steps(pasos, self._completar_modificacion)
+        self.terminal.ask_steps(
+            pasos,
+            self._completar_modificacion,
+            title="Modificar tarea",
+            description="Actualiza una tarea existente.",
+            submit_label="Guardar cambios",
+        )
 
     def _validar_indice(self, texto):
         if not texto.isdigit():
@@ -309,7 +327,7 @@ class AccionesByUser:
             print("No se pudo modificar la tarea.")
 ```
 
-La terminal controla el orden, la repetición y la cancelación. El archivo del usuario controla qué datos se piden y cómo se validan.
+La terminal genera el formulario, presenta los errores y controla la cancelación. El archivo del usuario decide qué datos se piden y cómo se validan.
 
 ### 5. Crear el menú de tareas
 
@@ -327,7 +345,7 @@ Los nombres deben coincidir exactamente con los métodos públicos de `AccionesB
 
 ### 6. Personalizar el título
 
-La aplicación seguirá funcionando sin modificar `index.html`, aunque los textos visuales continuarán mencionando Cajas.
+La aplicación seguirá funcionando sin modificar `index.html`, aunque los textos visuales continuarán mencionando Franky.
 
 Para personalizar completamente el proyecto se pueden cambiar:
 
@@ -362,7 +380,7 @@ La aplicación utiliza por defecto `by_user/menu.txt`. Para utilizar JSON debe c
 Para comprobar la sintaxis de los archivos del usuario:
 
 ```powershell
-python -m py_compile by_user\classCajasDraw.py by_user\acciones_by_user.py
+python -m py_compile by_user\Franky.py by_user\acciones_by_user.py
 ```
 
 Después inicia el servidor y prueba:
@@ -370,8 +388,8 @@ Después inicia el servidor y prueba:
 - Que el menú se muestra completo.
 - Que `?` enseña nombres de métodos y no `<lambda>`.
 - Que las acciones directas imprimen resultados.
-- Que las preguntas se repiten al introducir un dato inválido.
-- Que `cancelar` abandona una pregunta pendiente.
+- Que los campos inválidos muestran su error sin cerrar el panel.
+- Que cancelar anula el comando y pide confirmación si hay datos escritos.
 - Que las acciones no implementadas aparecen sin ejecutar ninguna función.
 
 ## Principio de diseño
@@ -380,7 +398,8 @@ Después inicia el servidor y prueba:
 menu.txt decide qué opciones existen.
 AccionesByUser decide qué hace cada opción.
 El modelo gestiona los datos.
-web_terminal.py gestiona la conversación.
+web_terminal.py coordina la conversación.
+formulario_terminal.py gestiona la entrada visual de datos.
 prep_menu.py conecta el menú con XindeX.
 web_app.py solamente crea y conecta las piezas.
 ```

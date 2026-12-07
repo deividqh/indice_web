@@ -8,7 +8,7 @@ La estructura se lee desde menu.txt y acciones_by_user aporta las funciones.
 """
 
 # 1. Instanciamos la terminal genérica y el objeto de negocio
-terminal = XindeXWebTerminal(title="Cajas Web")
+terminal = XindeXWebTerminal(title="Franky Web")
 OBJETO = ACCIONES.crear_objeto()
 
 
