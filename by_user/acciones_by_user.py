@@ -40,8 +40,11 @@ def _reemplazar_objeto(nuevo_objeto: F_r_a_n_k_y) -> None:
 def info_TABLERO() -> None:
     print(
         "FRANKY representa un tablero formado por celdas.\n"
-        "Permite crear e inicializar tableros, imprimirlos, consultar, "
-        "insertar y borrar datos, y trabajar con rangos."
+        "Permite crear e inicializar tableros, imprimirlos, consultar valores, "
+        f"• El tablero actual tiene dimension {_objeto.dimension}.\n"
+        "• Inserta datos en el Tablero\n"
+        "• Luego Vuelve a Imprimir y Juega con todas las Opciones que hay.\n\n"
+        "...Cada accion que necesita datos los solicita en esta misma terminal."
     )
 
 def info_begin() -> None:
