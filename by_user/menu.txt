@@ -1,21 +1,19 @@
 F_RANK_Y ► info_TABLERO
-VER TABLERO ► info_IMPRIMIR
+VER TABLERO(Imprimir) ► info_IMPRIMIR
     Ver en modo Maximo de Columna ► print_max
     Ver en modo literal o mosaico ► print_literal
     Ver con todas las columnas al mismo ancho ► print_fixed
     Ver con lista de anchos fija ► print_personal
     Ver Fila Origen - Fila Destino ► print_from_to
 INSERTAR DATOS ► info_push
-    Insertar matriz ► matriz_to_tablero
-    Mismo valor sobre una fila ► push_valor_over_fila
-    Mismo valor sobre una columna ► push_valor_over_columna
-    Insertar 1 valor por nombre de celda ► push_celda
+    Insertar matriz de valores ► matriz_to_tablero
+    Insertar lista de valores ► push_lista
+    Insertar 1 valor en 1 Celda ► push_celda
 BORRAR DATOS ► info_DEL
     Borrar Contenido de una fila ► del_fila
     Borrar Contenido de una columna ► del_columna
     Borrar Contenido de una celda ► del_celda
 OBTENER DATOS DEL TABLERO ► info_GETTING
-    Obtener celda x fila y columna ► get_fila_columna
     Obtener valor x nombre de celda ► get_celda
     Obtener matriz de valores ► get_matriz_values
 ACCIONES SOBRE EL TABLERO

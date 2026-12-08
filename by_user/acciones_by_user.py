@@ -6,8 +6,8 @@ from .Franky import F_r_a_n_k_y
 def crear_objeto() -> F_r_a_n_k_y:
     """Crea el tablero Franky usado durante toda la sesion web."""
     dimension = "8x10"
-    head_datapush="Mensaje Head: (Opcional pero recomendado)"
-    pie_datapush="Mensaje Pie: (Opcional pero recomendado)"
+    head_datapush="Mensaje Head: (Opcional)"
+    pie_datapush="Mensaje Pie: (Opcional)"
     pad_x = 5
     return F_r_a_n_k_y( dimension="8x10", head_datapush=head_datapush, pie_datapush=pie_datapush, pad_x=5, )
 
