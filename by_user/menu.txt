@@ -1,20 +1,11 @@
 F_RANK_Y ► info_TABLERO
     Como empezar ► info_begin
-    Crear tablero Franky ► crear_tablero
-    Inicializar tablero ► iniciar_tablero
-
-IMPRIMIR TABLERO ► info_IMPRIMIR
-    Imprimir modo MAX ► print_max
-    Imprimir modo literal o mosaico ► print_literal
-    Imprimir modo FIXED ► print_fixed
-    Imprimir con lista de anchos ► print_personal
-    Imprimir desde una fila hasta otra ► print_from_to
-OBTENER DATOS DEL TABLERO ► info_GETTING
-    Obtener filas ► get_fila
-    Obtener columnas ► get_columna
-    Obtener celda por fila y columna ► get_fila_columna
-    Obtener valor u objeto por nombre de celda ► get_celda
-    Obtener matriz de valores ► get_matriz_values
+VER TABLERO ► info_IMPRIMIR
+    Ver en modo Maximo de Columna ► print_max
+    Ver en modo literal o mosaico ► print_literal
+    Ver con todas las columnas al mismo ancho ► print_fixed
+    Ver con lista de anchos fija ► print_personal
+    Ver Fila Origen - Fila Destino ► print_from_to
 INSERTAR DATOS ► info_push
     Insertar matriz ► matriz_to_tablero
     Insertar lista ► push_lista
@@ -26,10 +17,13 @@ BORRAR DATOS ► info_DEL
     Borrar Contenido de una fila ► del_fila
     Borrar Contenido de una columna ► del_columna
     Borrar Contenido de una celda ► del_celda
+OBTENER DATOS DEL TABLERO ► info_GETTING
+    Obtener fila ► get_fila
+    Obtener columna ► get_columna
+    Obtener celda x fila y columna ► get_fila_columna
+    Obtener valor x nombre de celda ► get_celda
+    Obtener matriz de valores ► get_matriz_values
 ACCIONES SOBRE EL TABLERO
     Push matriz de ejemplo sobre el Tablero ► push_masivo
     Ver datos generales ► get_datos_generales
-    Cambiar cabecera ► cambia_cabecera
-    Cambiar pie ► cambia_pie
     Cambiar tipo de marco ► set_estilo_marco
-    Swap Modo de Ejecución ► mode_excel
