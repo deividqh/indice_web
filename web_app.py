@@ -9,11 +9,10 @@ La estructura se lee desde menu.txt y acciones_by_user aporta las funciones.
 
 # 1. Instanciamos la terminal genérica y el objeto de negocio
 terminal = XindeXWebTerminal(title="Franky Web")
-OBJETO = ACCIONES.crear_objeto()
 
 
-# 2. El proveedor expone métodos con los mismos nombres escritos en menu.txt
-acciones_usuario = ACCIONES.AccionesByUser(OBJETO, terminal)
+# 2. El módulo comparte su objeto y la terminal con todas las funciones
+ACCIONES.configurar_acciones(ACCIONES.crear_objeto(), terminal)
 
 
 # 3. Ejemplo usado si el archivo externo no esta disponible
@@ -22,6 +21,7 @@ MENU_EJEMPLO = """Menu principal
     Primera opcion ► primera_accion
     Submenu de ejemplo
         Segunda opcion ► segunda_accion"""
+        
 
 
 def cargar_estructura_menu() -> tuple[list[dict], str]:
@@ -51,7 +51,7 @@ conversor_menu = class_txt_to_menu()
 conversor_menu.puente_to_menu(
     estructura_menu,
     terminal.menu,
-    acciones_usuario,
+    ACCIONES,
 )
 
 

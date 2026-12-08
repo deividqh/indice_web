@@ -9,13 +9,24 @@ HOST = "127.0.0.1"
 PROJECT_ROOT = Path(__file__).resolve().parent
 
 
+class ManejadorSinCache(SimpleHTTPRequestHandler):
+    """Evita que PyScript mezcle archivos Python de distintas versiones."""
+
+    def end_headers(self):
+        # ■ DURANTE EL DESARROLLO SIEMPRE QUEREMOS LOS ARCHIVOS ACTUALES.
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+        self.send_header("Pragma", "no-cache")
+        self.send_header("Expires", "0")
+        super().end_headers()
+
+
 def main():
-    # ■ Usa un puerto libre y sirve siempre desde la carpeta del currículum.
-    handler = partial(SimpleHTTPRequestHandler, directory=str(PROJECT_ROOT))
+    # ■ Sirve siempre desde la carpeta del proyecto y sin caché local.
+    handler = partial(ManejadorSinCache, directory=str(PROJECT_ROOT))
     server = ThreadingHTTPServer((HOST, 8000), handler)
     url = f"http://{HOST}:{server.server_port}/index.html"
 
-    print(f"Currículum disponible en: {url}")
+    print(f"XindeX Web disponible en: {url}")
     print("Pulsa Ctrl+C para detener el servidor.")
     webbrowser.open(url)
 

@@ -108,6 +108,24 @@ class FormularioTerminal:
         self.is_open = False
         self.is_dirty = False
 
+    def mostrar_errores(self, errores: dict[str, str]) -> None:
+        """Muestra los errores tipados junto al campo que los ha producido."""
+        first_invalid = None
+        for nombre, mensaje in errores.items():
+            control = document.querySelector(f"#field-{nombre}")
+            error_node = document.querySelector(f"#{nombre}-error")
+            if control is None or error_node is None:
+                continue
+            control.setAttribute("aria-invalid", "true")
+            error_node.textContent = mensaje
+            if first_invalid is None:
+                first_invalid = control
+
+        self.alert.textContent = "Revisa los campos señalados antes de continuar."
+        self.alert.hidden = False
+        if first_invalid is not None:
+            first_invalid.focus()
+
     def _field_html(self, field: dict[str, Any]) -> str:
         """Devuelve el HTML de un campo usando únicamente su descripción."""
         name = escape(str(field["name"]), quote=True)

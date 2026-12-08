@@ -308,7 +308,7 @@ class class_txt_to_menu:
             )
 
     def _resolver_accion(self, nombre_accion: str | None, acciones: Any) -> Any:
-        """Busca una accion en un diccionario, un proveedor de métodos o None."""
+        """Busca una accion en un diccionario, un módulo o un proveedor."""
         if nombre_accion is None or acciones is None:
             return None
 
@@ -316,7 +316,7 @@ class class_txt_to_menu:
         if isinstance(acciones, dict):
             return acciones.get(nombre_accion)
 
-        # ■ El proveedor permite que XindeX reciba métodos con nombres legibles.
+        # ■ UN MÓDULO PERMITE QUE XINDEX RECIBA FUNCIONES CON NOMBRES LEGIBLES.
         return getattr(acciones, nombre_accion, None)
 
     def _agregar_lineas(

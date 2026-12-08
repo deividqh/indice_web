@@ -5,6 +5,7 @@ from typing import Any, Callable
 
 from pyscript import document, when
 from xindex_web.terminal.formulario_terminal import FormularioTerminal
+from xindex_web.terminal.validacion_datos import validar_datos
 from xindex_web.xindex.classXindeX import Over_Main
 """ • Este archivo contiene la clase XindeXWebTerminal. Puedes copiarlo y usarlo exactamente igual en cualquier otro proyecto web futuro que utilice XindeX. 
 • La clase XindeXWebTerminal encapsula la lógica de la terminal web y la interacción con el DOM, 
@@ -122,6 +123,99 @@ class XindeXWebTerminal:
             on_cancel=self._cancel_form,
         )
 
+    def pedir_datos_user(
+        self,
+        titulo: str,
+        campos: list[dict[str, Any]],
+        al_completar: Callable[[dict[str, Any]], Any],
+        descripcion: str = "",
+        texto_boton: str = "Ejecutar",
+    ) -> None:
+        """Pide datos, los valida y entrega valores correctamente tipados."""
+        if not isinstance(titulo, str) or not titulo.strip():
+            raise ValueError("El título del formulario no puede estar vacío.")
+        if not isinstance(campos, list) or not campos:
+            raise ValueError("El formulario debe contener al menos un campo.")
+        if not callable(al_completar):
+            raise TypeError("al_completar debe ser una función.")
+
+        # ■ La API pública usa nombres claros en español y aquí se traduce
+        #   al formato interno que ya entiende FormularioTerminal.
+        campos_formulario = []
+        nombres_usados = set()
+        for campo in campos:
+            campo_normalizado = self._normalizar_campo_user(campo)
+            nombre = campo_normalizado["name"]
+            if nombre in nombres_usados:
+                raise ValueError(f"El campo {nombre!r} está repetido.")
+            nombres_usados.add(nombre)
+            campos_formulario.append(campo_normalizado)
+
+        def _validar_y_completar(respuestas: dict[str, str]) -> Any:
+            resultado = validar_datos(respuestas, campos)
+            if not resultado.valido:
+                self.formulario.mostrar_errores(resultado.errores)
+                return False
+            return al_completar(resultado.datos)
+
+        self.ask_form(
+            title=titulo.strip(),
+            fields=campos_formulario,
+            on_complete=_validar_y_completar,
+            description=descripcion,
+            submit_label=texto_boton,
+        )
+
+    def _normalizar_campo_user(self, campo: dict[str, Any]) -> dict[str, Any]:
+        """Traduce la descripción pública de un campo al formato visual interno."""
+        if not isinstance(campo, dict):
+            raise TypeError("Cada campo debe ser un diccionario.")
+
+        nombre = campo.get("nombre")
+        if not isinstance(nombre, str) or not nombre.strip():
+            raise ValueError("Cada campo necesita un nombre no vacío.")
+
+        opciones = []
+        for opcion in campo.get("opciones", []):
+            if isinstance(opcion, dict):
+                valor = opcion.get("valor", opcion.get("value", ""))
+                etiqueta = opcion.get("etiqueta", opcion.get("label", valor))
+            else:
+                valor = opcion
+                etiqueta = opcion
+            opciones.append({"value": str(valor), "label": str(etiqueta)})
+
+        tipo_dato = campo.get("tipo", str)
+        control = campo.get("control") or self._control_por_tipo(
+            tipo_dato,
+            tiene_opciones=bool(opciones),
+        )
+
+        return {
+            "name": nombre.strip(),
+            "label": campo.get("etiqueta", nombre.strip()),
+            "example": campo.get("ejemplo", ""),
+            "type": control,
+            "options": opciones,
+            "value": campo.get("valor_inicial", ""),
+            "required": campo.get("obligatorio", True),
+            # ■ LA VALIDACIÓN TIPADA SE HACE AL ENVIAR TODO EL FORMULARIO.
+            "validator": None,
+            "strip": campo.get("limpiar", True),
+        }
+
+    @staticmethod
+    def _control_por_tipo(tipo: Any, tiene_opciones: bool = False) -> str:
+        """Elige un control razonable sin convertir todavía el valor recibido."""
+        tipo_normalizado = tipo.upper() if isinstance(tipo, str) else tipo
+        if tiene_opciones or tipo_normalizado in (bool, "BETWEEN"):
+            return "select"
+        if tipo_normalizado in (int, float):
+            return "number"
+        if tipo_normalizado in (list, tuple, set, "MATRIX", "MATRIZ"):
+            return "textarea"
+        return "text"
+
     def _complete_form(
         self,
         callback: Callable[[dict[str, str]], Any],
@@ -139,10 +233,11 @@ class XindeXWebTerminal:
             self.append_output(output)
 
         if result is False:
-            self.formulario.alert.textContent = (
-                output.strip() or "Revisa los datos antes de continuar."
-            )
-            self.formulario.alert.hidden = False
+            if self.formulario.alert.hidden:
+                self.formulario.alert.textContent = (
+                    output.strip() or "Revisa los datos antes de continuar."
+                )
+                self.formulario.alert.hidden = False
             return False
 
         self.append_output(f"Acción completada: {self._active_form_title}.")
@@ -162,71 +257,6 @@ class XindeXWebTerminal:
         self.command_submit.disabled = False
         self.command_input.placeholder = self.default_placeholder
         self.command_input.focus()
-
-    def ask_and_validate(
-        self,
-        prompt: str,
-        action_callback: Callable[[str], bool],
-        title: str = "Completar acción",
-        description: str = "",
-        example: str = "",
-        field_type: str = "text",
-        submit_label: str = "Ejecutar",
-        required: bool = True,
-    ) -> None:
-        """Presenta una acción de un solo dato en el panel inferior."""
-
-        def _complete(answers: dict[str, str]) -> bool:
-            return action_callback(answers["value"])
-
-        self.ask_form(
-            title=title,
-            description=description,
-            submit_label=submit_label,
-            fields=[
-                {
-                    "name": "value",
-                    "label": prompt.rstrip(":"),
-                    "example": example,
-                    "type": field_type,
-                    "required": required,
-                }
-            ],
-            on_complete=_complete,
-        )
-
-    def ask_steps(
-        self,
-        steps: list[dict[str, Any]],
-        on_complete: Callable[[dict[str, str]], Any],
-        title: str = "Completar acción",
-        description: str = "",
-        submit_label: str = "Ejecutar",
-    ) -> None:
-        """Muestra todos los pasos juntos como campos del mismo formulario."""
-        fields = []
-        for step in steps:
-            fields.append(
-                {
-                    "name": step["name"],
-                    "label": step.get("label", step["prompt"].rstrip(":")),
-                    "example": step.get("example", ""),
-                    "type": step.get("type", "text"),
-                    "options": step.get("options", []),
-                    "value": step.get("value", ""),
-                    "required": step.get("required", step.get("validator") is not None),
-                    "validator": step.get("validator"),
-                    "strip": step.get("strip", True),
-                }
-            )
-
-        self.ask_form(
-            title=title,
-            description=description,
-            submit_label=submit_label,
-            fields=fields,
-            on_complete=on_complete,
-        )
 
     def cancel_pending(self) -> None:
         """Cancela cualquier pregunta pendiente y restaura el estado normal."""
