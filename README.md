@@ -1,628 +1,386 @@
-# XindeX
+# XindeX Web
 
-Motor de menús jerárquicos para terminal. Los menús se escriben en archivos de
-texto y cada opción puede ejecutar una función de Python o abrir otra sección.
+Aplicación web reutilizable para convertir un menú externo en un menú XindeX y ejecutar acciones Python desde el navegador mediante PyScript.
 
-![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
-![Interfaz](https://img.shields.io/badge/interfaz-terminal-2F3136)
-![Plataforma](https://img.shields.io/badge/entorno_principal-Windows-0078D4?logo=windows)
-![Estado](https://img.shields.io/badge/estado-en_desarrollo-F59E0B)
-
-## Qué permite hacer
-
-- Crear menús de profundidad variable mediante indentación.
-- Mantener varios archivos de menú y elegir cuál ejecutar desde `over_main.py`.
-- Usar una raíz implícita llamada `Menu` o declarar una raíz `[Nombre]`.
-- Abrir secciones independientes desde una opción del menú.
-- Asociar opciones con funciones de un módulo Python opcional.
-- Ejecutar funciones en elementos finales y en categorías con hijos.
-- Usar índices numéricos, alfabéticos o mixtos.
-- Buscar, filtrar y mostrar rangos del índice.
-- Cambiar estilos, colores y marcos de la terminal.
-- Ejecutar acciones directamente, en segundo plano o como procesos demonio.
-
-El proyecto utiliza un único punto de entrada: `over_main.py`.
-
-## Requisitos
-
-- Python 3.12 o posterior.
-- `colorama==0.4.6`.
-- `pyfiglet==1.0.4`.
-
-Windows es el entorno principal. El núcleo está escrito en Python, pero algunas
-funciones avanzadas de procesos y limpieza de terminal utilizan comandos del
-sistema operativo.
-
-## Descargar el proyecto
-
-### Opción 1: Git
-
-```powershell
-git clone https://github.com/deividqh/xindex_franky.git
-cd xindex_franky
-```
-
-### Opción 2: archivo ZIP
-
-1. Descarga el repositorio como ZIP.
-2. Descomprime el archivo.
-3. Abre PowerShell dentro de la carpeta descomprimida.
-
-## Crear el entorno e instalar dependencias
-
-### Windows PowerShell
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-Si PowerShell impide activar el entorno:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
-```
-
-### Linux o macOS
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-## Ejecutar la aplicación
-
-```powershell
-python over_main.py
-```
-
-La aplicación dibuja el menú seleccionado y espera una opción como `a`, `a.1`
-o `b.2.1`.
-
-Si la consola no puede imprimir caracteres como `■`, activa UTF-8 antes de
-ejecutar:
-
-```powershell
-$env:PYTHONUTF8 = "1"
-python over_main.py
-```
-
-También puede utilizarse:
-
-```powershell
-python -X utf8 over_main.py
-```
-
-## Elegir el archivo de menú
-
-La ruta se declara explícitamente en `over_main.py`:
-
-```python
-ARCHIVO_MENU = Path(__file__).resolve().with_name("menu.txt")
-```
-
-Para probar el ejemplo por secciones:
-
-```python
-ARCHIVO_MENU = Path(__file__).resolve().with_name("menu_interactivo.txt")
-```
-
-Puedes crear tantos archivos como necesites:
-
-```text
-menu.txt
-menu_interactivo.txt
-menu_pruebas.txt
-menu_administracion.txt
-```
-
-Solo hay que cambiar `ARCHIVO_MENU`; no es necesario crear otro lanzador.
-
-Si los menús están dentro de una subcarpeta:
-
-```python
-ARCHIVO_MENU = Path(__file__).resolve().parent / "menus" / "menu_pruebas.txt"
-```
-
-Una ruta inexistente detiene el arranque e informa de la ruta buscada.
-
-## Elegir el módulo de acciones
-
-El módulo es opcional y puede tener cualquier nombre. Debe importarse en
-`over_main.py` con el alias `ACCIONES`:
-
-```python
-import funciones_over_main as ACCIONES
-```
-
-También sería válido:
-
-```python
-import acciones_historia as ACCIONES
-```
-
-El preparador no depende del nombre del archivo; recibe el módulo importado.
-
-### Ejecutar sin módulo de acciones
-
-Elimina o comenta el import y declara:
-
-```python
-ACCIONES = None
-```
-
-En ese modo:
-
-- Las funciones escritas después de `>>>` quedan como `None`.
-- Las referencias `>>> [Seccion]` continúan funcionando.
-- La aplicación muestra un aviso con las líneas que han quedado sin función.
-- La sintaxis de los nombres de función sigue validándose.
-
-### Validación cuando existe un módulo
-
-Cuando `ACCIONES` contiene un módulo:
-
-- Una función existente y ejecutable se asocia a la opción.
-- Una función inexistente detiene el arranque e indica archivo y línea.
-- Un atributo existente que no sea ejecutable también detiene el arranque.
-
-Si deseas dividir muchas acciones entre varios archivos, utiliza un módulo común
-que importe y exponga las funciones de los demás módulos.
-
-## Formato básico de `menu.txt`
-
-Cada línea contiene un título visible. Cuatro espacios representan un nivel:
-
-```text
-Historia
-    Historia Medieval
-        Alta Edad Media
-        Baja Edad Media
-Geografia de España
-    Rios de España
-    Sistemas Montañosos
-```
-
-Como no hay encabezado, el preparador crea internamente una raíz llamada
-`Menu`. El encabezado mostrado será `Menu`.
-
-### Asociar funciones
-
-El separador `>>>` une el título con el nombre de una función:
-
-```text
-Historia >>> funcion_historia
-    Historia Medieval
-        Alta Edad Media >>> exe_alta
-        Baja Edad Media >>> exe_baja
-Geografia de España
-    Rios de España >>> exe_rios
-```
-
-Las funciones se buscan dentro del módulo importado como `ACCIONES`.
-
-Una línea sin `>>>` conserva la función `None`.
-
-## Funciones con parámetros
-
-Los argumentos no se escriben dentro del TXT. Esto no es válido:
-
-```text
-Primera Guerra Mundial >>> exe_mundial(1)
-```
-
-Debe utilizarse un envoltorio sin parámetros:
-
-```text
-Primera Guerra Mundial >>> exe_mundial
-```
-
-Ejemplo del módulo de acciones:
-
-```python
-def exe_mundial():
-    # ■ EL ENVOLTORIO PIDE O PREPARA LOS PARAMETROS.
-    numero = input("Introduce 1 o 2: ").strip()
-    if numero in ("1", "2"):
-        _exe_mundial(int(numero))
-
-
-def _exe_mundial(numero):
-    # ■ ESTA FUNCION INTERNA EJECUTA LA ACCION REAL.
-    print(f"{numero}ª Guerra Mundial")
-```
-
-No es necesario utilizar lambdas y el nombre visible de la función permanece
-legible dentro de las ayudas de XindeX.
-
-## Menú con una sección explícita
-
-Este archivo produce el mismo árbol que un menú normal, pero su raíz se llama
-`Humanidades`:
-
-```text
-[Humanidades]
-Historia >>> funcion_historia
-    Historia Medieval
-        Alta Edad Media >>> exe_alta
-        Baja Edad Media >>> exe_baja
-Geografia de España
-    Rios de España >>> exe_rios
-```
-
-El encabezado `[Humanidades]` no aparece como una opción del cuerpo. Define el
-nombre y la cabecera del menú raíz.
-
-## Menú interactivo por secciones
-
-La primera sección es siempre el menú principal. Una referencia entre corchetes
-abre otro `Over_Main` independiente:
-
-```text
-[Asignaturas]
-Humanidades >>> [Humanidades]
-Ciencias >>> [Ciencias]
-
-[Humanidades]
-Historia
-    Historia Medieval
-        Alta Edad Media >>> exe_alta
-        Baja Edad Media >>> exe_baja
-Geografia de España
-    Rios de España >>> exe_rios
-
-[Ciencias]
-Matematicas
-    Teorema de Pitagoras >>> exe_pitagoras
-    Teorema de Tales >>> exe_tales
-Fisica >>> exe_fisica
-    Teorema de Arquimedes >>> exe_arquimedes
-```
-
-Comportamiento:
-
-1. Arranca la primera sección: `Asignaturas`.
-2. `Humanidades` abre un nuevo menú con sus propios índices.
-3. `<<<` cierra `Humanidades` y devuelve el control a `Asignaturas`.
-4. `Ciencias` funciona de la misma manera.
-
-Los menús raíz y las secciones utilizan `b_mode_all=True`, por lo que una
-categoría puede tener hijos y ejecutar también su propia función.
-
-## Raíz implícita y secciones posteriores
-
-No es obligatorio comenzar con un encabezado. El contenido inicial pertenece a
-la raíz implícita `Menu`, y más abajo pueden declararse otras secciones:
-
-```text
-Historia >>> funcion_historia
-Geografia de España
-    Rios de España >>> [Rios España]
-    Sistemas Montañosos >>> exe_sistemas
-
-[Rios España]
-Mino >>> mino
-Duero >>> duero
-Tajo
-```
-
-El ejemplo equivale internamente a:
-
-```text
-[Menu]
-Historia >>> funcion_historia
-Geografia de España
-    Rios de España >>> [Rios España]
-    Sistemas Montañosos >>> exe_sistemas
-
-[Rios España]
-Mino >>> mino
-Duero >>> duero
-Tajo
-```
-
-Todos los elementos de la raíz implícita deben aparecer antes del primer
-encabezado. Después de `[Rios España]`, las líneas pertenecen a esa sección
-hasta encontrar otro encabezado.
-
-Las referencias pueden apuntar a secciones declaradas más abajo porque todo el
-archivo se valida antes de crear el primer menú.
-
-## Secciones pendientes o vacías
-
-### Referencia a una sección inexistente
-
-```text
-[Asignaturas]
-Humanidades >>> [Humanidades]
-```
-
-Si `[Humanidades]` todavía no existe:
-
-- El arranque continúa.
-- Se muestra un aviso con archivo y línea.
-- `Humanidades` permanece visible con función `None`.
-- Al añadir posteriormente `[Humanidades]`, la navegación comienza a funcionar.
-
-### Sección existente pero vacía
-
-```text
-[Asignaturas]
-Ciencias >>> [Ciencias]
-
-[Ciencias]
-```
-
-La sección puede abrirse. XindeX muestra en el cuerpo un elemento informativo
-similar a:
-
-```text
-AVISO: Seccion [Ciencias] sin contenido (menu.txt, linea 4)
-```
-
-El elemento no ejecuta ninguna función y permite regresar con `<<<`.
-
-## Reglas de indentación y tabuladores
-
-- Cada nivel equivale a cuatro espacios.
-- Un tabulador inicial equivale a cuatro espacios.
-- Se pueden mezclar espacios y tabuladores si el resultado es múltiplo de cuatro.
-- Los tabuladores después del título se consideran alineación visual.
-- Los espacios y tabuladores alrededor de `>>>` no forman parte del título.
-- Las líneas vacías se ignoran.
-- No se puede saltar un nivel sin que exista su padre.
-
-Ejemplos equivalentes:
-
-```text
-Ciencias >>> [Ciencias]
-Ciencias        >>> [Ciencias]
-Ciencias	>>>	[Ciencias]
-```
-
-Si una línea tiene una indentación incorrecta:
-
-- Se registra un aviso.
-- La línea se ignora.
-- También se ignoran sus descendientes.
-- La lectura continúa cuando aparece un nivel igual o menor.
-
-Esto impide conectar accidentalmente una rama con otro padre.
-
-## Validaciones del archivo
-
-El preparador analiza todo el TXT antes de modificar XindeX.
-
-| Situación | Resultado |
-|---|---|
-| Archivo inexistente | Error fatal con ruta absoluta. |
-| Archivo vacío | Error fatal. |
-| Indentación incorrecta | Aviso; se descarta la línea y su rama. |
-| Salto directo de nivel | Aviso; se descarta la rama. |
-| Título hermano repetido | Error con línea, primera aparición y títulos válidos. |
-| Sección repetida | Error con línea y primera aparición. |
-| Función con paréntesis o argumentos | Error de nombre de función. |
-| Función inexistente con `ACCIONES` configurado | Error con archivo y línea. |
-| Función escrita sin módulo de acciones | Aviso; queda como `None`. |
-| Referencia a sección inexistente | Aviso; queda como `None`. |
-| Referencia circular entre secciones | Error fatal. |
-| Sección no accesible desde la principal | Aviso. |
-| Sección vacía | Aviso y elemento informativo en el cuerpo. |
-| Referencia de sección con hijos locales | Error fatal. |
-
-Los títulos repetidos se comprueban entre elementos hermanos ignorando
-mayúsculas y minúsculas. El mismo título sí puede aparecer en ramas o secciones
-diferentes.
-
-## Controles de XindeX
-
-Además de seleccionar un índice visible, `Over_Main` reconoce:
-
-| Entrada | Acción |
-|---|---|
-| `<<<` | Sale del menú actual. En una sección enlazada, vuelve al anterior. |
-| `<` | Limpia y vuelve a dibujar el menú. |
-| `?` | Muestra el índice con definiciones y funciones. |
-| `??` | Muestra la ayuda de controles. |
-| `help` | Muestra la ayuda de la API. |
-| `#` | Alterna el modo de ejecución de padres. |
-| `@` | Solicita un estilo visual. |
-| `$` | Solicita un color para el marco. |
-| `**b` | Abre como submenú interno el elemento padre indicado. |
-| `=b1` | Muestra las líneas cuyo índice comienza por ese prefijo. |
-| `3-8` | Muestra ese rango de filas. |
-| `"procesos"` | Busca ese texto en el índice actual. |
-| `=>c2` | Ejecuta la función en un proceso independiente. |
-| `[c2]` | Ejecuta la función como proceso demonio. |
-| `list` / `listar` | Lista los procesos iniciados. |
-| `stop 1234` / `kill 1234` | Detiene el proceso con ese PID. |
-
-Los índices son ejemplos. Debes utilizar índices que existan en el menú
-mostrado.
-
-## Configuración de `Over_Main`
-
-El punto de entrada crea el menú con:
-
-```python
-menu_principal = Over_Main(
-    tipo_index="a",
-    b_mode_all=True,
-    b_loop=True,
-)
-```
-
-| Parámetro | Uso |
-|---|---|
-| `tipo_index` | Formato: `"1"`, `"a"`, `"A"`, `"a1"`, `"1a"`, `"A1"` o `"1A"`. |
-| `b_mode_all` | `True` permite ejecutar categorías con hijos; `False` las trata como directorios. |
-| `b_loop` | `True` mantiene el menú activo hasta recibir `<<<`. |
-
-Las secciones enlazadas se crean actualmente con índice `a`,
-`b_mode_all=True` y `b_loop=True`.
-
-## Usar XindeX directamente con `addX()`
-
-El formato TXT es la vía recomendada. También puede utilizarse el motor de forma
-manual:
-
-```python
-from XindeX.classXindeX import Over_Main
-
-
-def saludar():
-    print("Hola desde XindeX")
-
-
-menu = Over_Main(tipo_index="a", b_mode_all=True, b_loop=True)
-
-menu.addX(
-    titulo="principal",
-    padre=None,
-    ipadre=None,
-    lst_items=[
-        ("Acciones", None),
-        ("Saludar", saludar),
-    ],
-)
-
-menu.addX(
-    titulo="acciones",
-    padre="principal",
-    ipadre="Acciones",
-    lst_items=[
-        ("Otra opción", None),
-    ],
-)
-
-menu.mystyca(
-    titulo="principal",
-    head_datapush="Mi aplicación",
-    pad_x=5,
-)
-```
-
-### API mínima
-
-#### `addX(titulo, lst_items, padre, ipadre)`
-
-- `titulo`: identificador único del menú.
-- `lst_items`: lista de tuplas `(texto_visible, funcion)`.
-- `padre`: título del menú padre o `None` para la raíz.
-- `ipadre`: texto o posición del elemento donde se conecta el submenú.
-
-#### `mystyca(titulo, head_datapush=None, pad_x=15)`
-
-- `titulo`: identificador del menú raíz.
-- `head_datapush`: contenido de la cabecera.
-- `pad_x`: espacio entre el contenido y el borde derecho.
+El proyecto incluye una demostración basada en `CajasDraw`, pero el motor web no depende de esa clase. Para probar otro modelo, la mayor parte del trabajo se realiza dentro de `by_user/`.
 
 ## Estructura del proyecto
 
 ```text
-XindeXFranky/
-├── XindeX/
-│   ├── __init__.py          # Paquete Python
-│   ├── classXindeX.py       # MenuDvd, XindeX y Over_Main
-│   ├── Franky.py            # Tableros, rangos, marcos y renderizado
-│   ├── prep_menu.py         # Lectura, validación y creación desde TXT
-│   ├── dato_seguro/         # Entrada, validación y utilidades de terminal
-│   │   ├── __init__.py      # Interfaz pública del paquete
-│   │   ├── sdata.py         # Fachada Sdata y validación coordinada
-│   │   ├── sdata_console.py # Petición de datos por consola
-│   │   ├── sdata_validators.py # Conversores y validadores puros
-│   │   └── terminal_utils.py   # big_text y utilidades visuales
-│   └── menuDvd.py           # Utilidades antiguas de menú simple
-├── funciones_over_main.py   # Módulo de acciones predeterminado
-├── menu.txt                 # Ejemplo con raíz implícita Menu
-├── menu_interactivo.txt     # Ejemplo con secciones enlazadas
-├── over_main.py             # Único punto de entrada
-├── requirements.txt         # Dependencias
+indice_web/
+├── xindex_web/
+│   ├── __init__.py
+│   ├── xindex/
+│   │   ├── __init__.py
+│   │   ├── classXindeX.py
+│   │   ├── Franky.py
+│   │   └── Sdata.py
+│   ├── terminal/
+│   │   ├── __init__.py
+│   │   ├── prep_menu.py
+│   │   └── web_terminal.py
+│   └── css/
+│       └── styles.css
+├── by_user/
+│   ├── __init__.py
+│   ├── classCajasDraw.py
+│   ├── acciones_by_user.py
+│   ├── menu.txt
+│   └── menu.json
+├── index.html
+├── web_app.py
+├── pyscript.json
+├── servidor_local.py
 └── README.md
 ```
 
-## Componentes principales
+## Responsabilidad de cada parte
 
-- `PreparadorMenu`: interpreta, valida y construye menús normales o por
-  secciones.
-- `MenuDvd`: representa un menú y asocia títulos con funciones.
-- `XindeX`: organiza la genealogía y genera los índices.
-- `Over_Main`: añade navegación, filtros, procesos y controles avanzados.
-- `F_r_a_n_k_y`: dibuja la cabecera, el cuerpo, el pie y los marcos.
-- `dato_seguro`: separa la entrada por consola, la validación de datos y las
-  utilidades visuales. Expone `Sdata` desde `XindeX.dato_seguro`.
+| Ruta | Responsabilidad | ¿Se cambia para otro proyecto? |
+|---|---|---:|
+| `xindex_web/xindex/` | Motor original de XindeX. | No |
+| `xindex_web/terminal/` | Lectura del menú, preguntas al usuario y adaptación web. | No |
+| `xindex_web/css/` | Apariencia de la terminal. | Opcional |
+| `by_user/classCajasDraw.py` | Modelo utilizado en la demostración actual. | Sí |
+| `by_user/acciones_by_user.py` | Acciones, validaciones y flujos del proyecto actual. | Sí |
+| `by_user/menu.txt` | Jerarquía y nombres de acciones del menú. | Sí |
+| `by_user/menu.json` | Representación alternativa del menú. | Opcional |
+| `web_app.py` | Crea y conecta las piezas. | Normalmente no |
+| `pyscript.json` | Indica qué archivos debe cargar PyScript. | Solo si se renombran archivos |
+| `index.html` | Contenido visual y carga de PyScript. | Opcional |
 
-## Solución de problemas
-
-### `No se encontro el archivo ...`
-
-Comprueba `ARCHIVO_MENU` en `over_main.py`. La ruta se resuelve desde la carpeta
-del lanzador, no desde el directorio desde el que se ejecuta Python.
-
-### `No module named colorama` o `No module named pyfiglet`
-
-Activa el entorno virtual e instala las dependencias:
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-### La función queda como `None`
-
-Comprueba si `ACCIONES` está configurado. Sin módulo de acciones, todas las
-funciones del TXT quedan deliberadamente como `None`.
-
-### `No existe la funcion ...`
-
-Comprueba que:
-
-- El nombre del TXT coincide exactamente con el nombre Python.
-- La función está definida en el módulo importado como `ACCIONES`.
-- Se ha escrito sin paréntesis.
-- El atributo es una función ejecutable.
-
-### Una sección no se abre
-
-Comprueba que la referencia y el encabezado coincidan:
+## Flujo general
 
 ```text
-Rios >>> [Rios España]
-
-[Rios España]
+index.html
+    ↓
+web_app.py
+    ↓
+crear_objeto() de by_user/acciones_by_user.py
+    ↓
+lectura de by_user/menu.txt
+    ↓
+prep_menu.py convierte el texto en una estructura Python
+    ↓
+prep_menu.py crea los menús mediante XindeX.addX()
+    ↓
+web_terminal.py recibe los comandos del usuario
+    ↓
+AccionesByUser ejecuta el método indicado en menu.txt
+    ↓
+el modelo consulta o modifica sus datos
 ```
 
-Una sección inexistente genera un aviso y deja la acción como `None`.
+## Ejecutar la aplicación
 
-### El menú muestra caracteres incorrectos
+No abras `index.html` directamente con `file://`. PyScript necesita que los archivos se sirvan por HTTP.
 
-Ejecuta Python en UTF-8:
+Desde la raíz del proyecto:
 
 ```powershell
-$env:PYTHONUTF8 = "1"
-python over_main.py
+python servidor_local.py
 ```
 
-## Desarrollo
+También se puede usar:
 
-- Las funciones usadas con `multiprocessing` deben declararse en el nivel
-  superior de un módulo.
-- En Windows debe conservarse `multiprocessing.freeze_support()` dentro del
-  bloque `if __name__ == "__main__"`.
-- El archivo completo se valida antes de llamar al primer `addX()`.
-- Los identificadores internos de submenús se generan automáticamente.
-- `menuDvd.py` es una utilidad antigua y no participa en el flujo actual de
-  `over_main.py`.
-- El proyecto no incluye todavía una suite automatizada de pruebas persistente.
+```powershell
+python -m http.server 8000
+```
 
-## Estado y licencia
+Después abre:
 
-El proyecto está en desarrollo y su interfaz actual es de terminal.
+```text
+http://127.0.0.1:8000/
+```
 
-El repositorio no incluye actualmente un archivo de licencia. Antes de
-redistribuirlo o reutilizarlo fuera del proyecto, añade una licencia que defina
-las condiciones de uso.
+La primera carga puede tardar porque el navegador debe descargar e inicializar Python.
+
+## Archivos que hay que cambiar para usar otra clase
+
+Para sustituir Cajas por otro modelo hay que modificar principalmente:
+
+1. El archivo del modelo dentro de `by_user/`.
+2. `by_user/acciones_by_user.py`.
+3. `by_user/menu.txt`.
+
+Solo hay que modificar `pyscript.json` si se cambia el nombre del archivo del modelo.
+
+`web_terminal.py`, `prep_menu.py` y XindeX no deben conocer la clase concreta.
+
+## Formato de `menu.txt`
+
+La jerarquía se representa con cuatro espacios por nivel:
+
+```text
+Consultar tareas
+    Listar tareas ► listar_tareas
+Modificar tareas
+    Añadir tarea ► anadir_tarea
+    Modificar tarea ► modificar_tarea
+```
+
+Reglas importantes:
+
+- Cada nivel utiliza exactamente cuatro espacios.
+- No se necesitan guiones.
+- `►` separa el título visible del nombre del método.
+- Un elemento puede tener acción y submenús simultáneamente.
+- Si no se escribe una acción, XindeX recibe `None`.
+- `► None`, `► ""` y la ausencia de `►` son equivalentes.
+- Una acción inexistente también se convierte en `None`.
+- Una línea mal indentada se ignora y se registra en los avisos del conversor.
+
+Ejemplo de elementos sin acción:
+
+```text
+Administración
+    Opción todavía no implementada
+    Otra opción ► None
+```
+
+## Relación entre el menú y `AccionesByUser`
+
+El nombre situado después de `►` debe coincidir con un método público de `AccionesByUser`.
+
+```text
+Ver resumen ► ver_resumen
+```
+
+Debe encontrar un método llamado:
+
+```python
+def ver_resumen(self):
+    ...
+```
+
+XindeX recibe ese método directamente. Por eso el comando `?` muestra `ver_resumen` y no `<lambda>`.
+
+Si el método no existe, la opción se conserva en el menú, pero su acción queda a `None`.
+
+## Ejemplo completo con otra clase
+
+El siguiente ejemplo sustituye Cajas por una lista de tareas sencilla.
+
+### 1. Crear el modelo
+
+Se puede crear `by_user/classListaTareas.py`:
+
+```python
+class ListaTareas:
+    def __init__(self):
+        self.tareas = []
+
+    def listar(self):
+        return list(self.tareas)
+
+    def anadir(self, descripcion):
+        if not descripcion:
+            return False
+        self.tareas.append(descripcion)
+        return True
+
+    def existe(self, indice):
+        return 0 <= indice < len(self.tareas)
+
+    def modificar(self, indice, descripcion):
+        if not self.existe(indice) or not descripcion:
+            return False
+        self.tareas[indice] = descripcion
+        return True
+```
+
+Si se crea este archivo con un nombre nuevo, debe sustituirse en `pyscript.json`:
+
+```text
+./by_user/classCajasDraw.py
+```
+
+por:
+
+```text
+./by_user/classListaTareas.py
+```
+
+### 2. Preparar `acciones_by_user.py`
+
+El módulo debe proporcionar siempre dos puntos de entrada:
+
+- `crear_objeto()`: crea el modelo actual.
+- `AccionesByUser`: ofrece los métodos escritos en `menu.txt`.
+
+Ejemplo básico:
+
+```python
+from .classListaTareas import ListaTareas
+
+
+def crear_objeto():
+    return ListaTareas()
+
+
+class AccionesByUser:
+    def __init__(self, objeto, terminal):
+        self.objeto = objeto
+        self.terminal = terminal
+
+    def listar_tareas(self):
+        tareas = self.objeto.listar()
+        if not tareas:
+            print("No hay tareas.")
+            return
+
+        for indice, tarea in enumerate(tareas):
+            print(f"{indice}: {tarea}")
+```
+
+`listar_tareas()` es una acción directa: XindeX la ejecuta y la terminal captura sus `print()`.
+
+### 3. Acción que pide un dato
+
+Para añadir una tarea, la terminal se encarga de preguntar y repetir. La validación permanece en el archivo del usuario:
+
+```python
+class AccionesByUser:
+    # ...
+
+    def anadir_tarea(self):
+        self.terminal.ask_and_validate(
+            "Introduce la descripción de la tarea:",
+            self._guardar_tarea,
+        )
+
+    def _guardar_tarea(self, descripcion):
+        if not self.objeto.anadir(descripcion):
+            print("La descripción no puede estar vacía.")
+            return False
+
+        print("Tarea añadida.")
+        return True
+```
+
+El callback devuelve:
+
+- `True` cuando el dato es válido y termina la pregunta.
+- `False` cuando debe volver a preguntarse.
+
+El usuario puede escribir `cancelar` en cualquier pregunta.
+
+### 4. Acción con varios pasos
+
+Para modificar una tarea necesitamos primero el índice y después la nueva descripción:
+
+```python
+class AccionesByUser:
+    # ...
+
+    def modificar_tarea(self):
+        pasos = [
+            {
+                "name": "indice",
+                "prompt": "Introduce el índice:",
+                "validator": self._validar_indice,
+            },
+            {
+                "name": "descripcion",
+                "prompt": "Introduce la nueva descripción:",
+            },
+        ]
+
+        self.terminal.ask_steps(pasos, self._completar_modificacion)
+
+    def _validar_indice(self, texto):
+        if not texto.isdigit():
+            print("El índice debe ser numérico.")
+            return False
+
+        if not self.objeto.existe(int(texto)):
+            print("La tarea no existe.")
+            return False
+
+        return True
+
+    def _completar_modificacion(self, respuestas):
+        indice = int(respuestas["indice"])
+        descripcion = respuestas["descripcion"]
+
+        if self.objeto.modificar(indice, descripcion):
+            print("Tarea modificada.")
+        else:
+            print("No se pudo modificar la tarea.")
+```
+
+La terminal controla el orden, la repetición y la cancelación. El archivo del usuario controla qué datos se piden y cómo se validan.
+
+### 5. Crear el menú de tareas
+
+Contenido de `by_user/menu.txt`:
+
+```text
+Consultar tareas
+    Listar tareas ► listar_tareas
+Modificar tareas
+    Añadir tarea ► anadir_tarea
+    Modificar tarea ► modificar_tarea
+```
+
+Los nombres deben coincidir exactamente con los métodos públicos de `AccionesByUser`.
+
+### 6. Personalizar el título
+
+La aplicación seguirá funcionando sin modificar `index.html`, aunque los textos visuales continuarán mencionando Cajas.
+
+Para personalizar completamente el proyecto se pueden cambiar:
+
+- El título utilizado al crear `XindeXWebTerminal` en `web_app.py`.
+- `<title>`, `<h1>` y la descripción de `index.html`.
+- Los colores de `xindex_web/css/styles.css`.
+
+## Usar `menu.json`
+
+`prep_menu.py` admite TXT y JSON. En JSON, `None` se escribe como `null`:
+
+```json
+[
+    {
+        "titulo": "Consultar tareas",
+        "accion": null,
+        "submenus": [
+            {
+                "titulo": "Listar tareas",
+                "accion": "listar_tareas",
+                "submenus": []
+            }
+        ]
+    }
+]
+```
+
+La aplicación utiliza por defecto `by_user/menu.txt`. Para utilizar JSON debe cambiarse `ARCHIVO_MENU` en `web_app.py`.
+
+## Verificar cambios
+
+Para comprobar la sintaxis de los archivos del usuario:
+
+```powershell
+python -m py_compile by_user\classCajasDraw.py by_user\acciones_by_user.py
+```
+
+Después inicia el servidor y prueba:
+
+- Que el menú se muestra completo.
+- Que `?` enseña nombres de métodos y no `<lambda>`.
+- Que las acciones directas imprimen resultados.
+- Que las preguntas se repiten al introducir un dato inválido.
+- Que `cancelar` abandona una pregunta pendiente.
+- Que las acciones no implementadas aparecen sin ejecutar ninguna función.
+
+## Principio de diseño
+
+```text
+menu.txt decide qué opciones existen.
+AccionesByUser decide qué hace cada opción.
+El modelo gestiona los datos.
+web_terminal.py gestiona la conversación.
+prep_menu.py conecta el menú con XindeX.
+web_app.py solamente crea y conecta las piezas.
+```

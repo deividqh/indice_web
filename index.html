@@ -3,20 +3,72 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Versión web interactiva de Cajas ejecutada con Python en el navegador.">
-    <title>Cajas Web</title>
+    <meta name="description" content="Adaptación web de XindeX ejecutada con Python en el navegador.">
+    <title>XindeX Web</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://pyscript.net/releases/2026.7.3/core.css">
     <script type="module" src="https://pyscript.net/releases/2026.7.3/core.js"></script>
     <link rel="stylesheet" href="./xindex_web/css/styles.css">
+
+    <style>
+        .project-documentation {
+            margin-top: 3.5rem;
+            padding-top: 2rem;
+            border-top: 1px solid #d5d4ce;
+        }
+        .project-documentation > h2 {
+            margin: 0 0 2rem;
+            color: var(--ink);
+            font-size: clamp(1.35rem, 3vw, 1.8rem);
+        }
+        .documentation-content {
+            max-width: 900px;
+            color: var(--muted);
+            line-height: 1.75;
+        }
+        .documentation-content h2,
+        .documentation-content h3,
+        .documentation-content h4 {
+            margin: 2.5rem 0 1rem;
+            color: var(--ink);
+            letter-spacing: -.025em;
+        }
+        .documentation-content h2 { font-size: clamp(1.25rem, 3vw, 1.65rem); }
+        .documentation-content h3 { font-size: 1.15rem; }
+        .documentation-content h4 { font-size: 1rem; }
+        .documentation-content p,
+        .documentation-content ul,
+        .documentation-content ol { margin: 0 0 1.1rem; }
+        .documentation-content li + li { margin-top: .35rem; }
+        .documentation-content code {
+            padding: .12rem .32rem;
+            color: #8f351f;
+            background: #ebe8df;
+        }
+        .documentation-content pre {
+            margin: 1.25rem 0 1.75rem;
+            padding: 1rem 1.2rem;
+            overflow-x: auto;
+            color: var(--terminal-text);
+            background: var(--terminal);
+            border: 1px solid var(--terminal-line);
+        }
+        .documentation-content pre code { padding: 0; color: inherit; background: transparent; }
+        .documentation-content img { max-width: 100%; vertical-align: middle; }
+        .table-scroll { margin: 1.25rem 0 1.75rem; overflow-x: auto; }
+        .documentation-content table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+        .documentation-content th,
+        .documentation-content td { padding: .7rem .8rem; border: 1px solid #d5d4ce; text-align: left; vertical-align: top; }
+        .documentation-content th { color: var(--ink); background: #ebe8df; }
+    </style>
 </head>
 <body>
     <main class="app-shell">
         <header class="project-heading">
             <p class="eyebrow">Versión web</p>
-            <h1>Cajas</h1>
+            <h1>XindeX</h1>
             <div class="stack-tags" aria-label="Tecnologías utilizadas">
                 <span class="stack-tag stack-tag--python">Python</span>
                 <span class="stack-tag">PyScript</span>
@@ -25,12 +77,11 @@
                 <span class="stack-tag stack-tag--terminal">Web CLI</span>
             </div>
             <p class="project-summary">
-                Estructuras anidadas de cajas y filas con consultas, actualización de valores y recorridos recursivos.
-                Toda la aplicación se ejecuta con Python directamente en el navegador.
+                Motor de menús jerárquicos para terminal. Los menús se escriben en archivos de texto y cada opción puede ejecutar una función de Python o abrir otra sección.
             </p>
             <nav class="project-links" aria-label="Enlaces del proyecto">
-                <a href="https://github.com/deividqh/Cajas" target="_blank" rel="noopener">Proyecto original Cajas</a>
-                <a href="https://github.com/deividqh/indice_web" target="_blank" rel="noopener">Código de la versión web</a>
+                <a href="https://github.com/deividqh/xindex_franky" target="_blank" rel="noopener">Versión CLI original</a>
+                <a href="https://github.com/deividqh/xindex_web" target="_blank" rel="noopener">Código de la versión web</a>
             </nav>
         </header>
 
@@ -38,14 +89,14 @@
             <div class="terminal-bar">
                 <div>
                     <p class="terminal-kicker">Python en el navegador</p>
-                    <h2 id="terminal-title">Terminal Cajas</h2>
+                    <h2 id="terminal-title">Terminal XindeX</h2>
                 </div>
                 <span class="terminal-status" id="runtime-status" role="status" aria-live="polite">
                     Cargando Python…
                 </span>
             </div>
 
-            <pre id="terminal-output" class="terminal-output" tabindex="0" aria-live="polite">Preparando Cajas Web…</pre>
+            <pre id="terminal-output" class="terminal-output" tabindex="0" aria-live="polite">Preparando XindeX Web…</pre>
 
             <div
                 id="terminal-form-layer"
@@ -68,7 +119,7 @@
                 >
                     <header class="terminal-form-panel__header">
                         <div>
-                            <p class="terminal-form-panel__path">Cajas / Acción</p>
+                            <p class="terminal-form-panel__path">XindeX / Acción</p>
                             <h3 id="action-form-title">Completar acción</h3>
                             <p id="action-form-description" class="terminal-form-panel__description"></p>
                         </div>
@@ -114,12 +165,297 @@
             </form>
         </section>
 
-        <aside class="browser-note">
-            <strong>Sesión temporal</strong>
-            <p>
-                Los cambios se conservan mientras esta pestaña permanezca abierta. Al recargar se recupera la estructura inicial.
-            </p>
-        </aside>
+        <section class="project-documentation" aria-labelledby="documentation-title">
+            <h2 id="documentation-title">Documentación del proyecto</h2>
+            <div class="documentation-content">
+<p><img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&amp;logoColor=white" alt="Python" loading="lazy"> <img src="https://img.shields.io/badge/interfaz-terminal-2F3136" alt="Interfaz" loading="lazy"> <img src="https://img.shields.io/badge/entorno_principal-Windows-0078D4?logo=windows" alt="Plataforma" loading="lazy"> <img src="https://img.shields.io/badge/estado-en_desarrollo-F59E0B" alt="Estado" loading="lazy"></p>
+<h2 id="que-permite-hacer">Qué permite hacer</h2>
+<ul><li>Crear menús de profundidad variable mediante indentación.</li><li>Mantener varios archivos de menú y elegir cuál ejecutar desde <code>over_main.py</code>.</li><li>Usar una raíz implícita llamada <code>Menu</code> o declarar una raíz <code>[Nombre]</code>.</li><li>Abrir secciones independientes desde una opción del menú.</li><li>Asociar opciones con funciones de un módulo Python opcional.</li><li>Ejecutar funciones en elementos finales y en categorías con hijos.</li><li>Usar índices numéricos, alfabéticos o mixtos.</li><li>Buscar, filtrar y mostrar rangos del índice.</li><li>Cambiar estilos, colores y marcos de la terminal.</li><li>Ejecutar acciones directamente, en segundo plano o como procesos demonio.</li></ul>
+<p>El proyecto utiliza un único punto de entrada: <code>over_main.py</code>.</p>
+<h2 id="requisitos">Requisitos</h2>
+<ul><li>Python 3.12 o posterior.</li><li><code>colorama==0.4.6</code>.</li><li><code>pyfiglet==1.0.4</code>.</li></ul>
+<p>Windows es el entorno principal. El núcleo está escrito en Python, pero algunas funciones avanzadas de procesos y limpieza de terminal utilizan comandos del sistema operativo.</p>
+<h2 id="descargar-el-proyecto">Descargar el proyecto</h2>
+<h3 id="opcion-1-git">Opción 1: Git</h3>
+<pre><code class="language-powershell">git clone https://github.com/deividqh/xindex_franky.git
+cd xindex_franky</code></pre>
+<h3 id="opcion-2-archivo-zip">Opción 2: archivo ZIP</h3>
+<ol><li>Descarga el repositorio como ZIP.</li><li>Descomprime el archivo.</li><li>Abre PowerShell dentro de la carpeta descomprimida.</li></ol>
+<h2 id="crear-el-entorno-e-instalar-dependencias">Crear el entorno e instalar dependencias</h2>
+<h3 id="windows-powershell">Windows PowerShell</h3>
+<pre><code class="language-powershell">py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt</code></pre>
+<p>Si PowerShell impide activar el entorno:</p>
+<pre><code class="language-powershell">Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1</code></pre>
+<h3 id="linux-o-macos">Linux o macOS</h3>
+<pre><code class="language-bash">python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt</code></pre>
+<h2 id="ejecutar-la-aplicacion">Ejecutar la aplicación</h2>
+<pre><code class="language-powershell">python over_main.py</code></pre>
+<p>La aplicación dibuja el menú seleccionado y espera una opción como <code>a</code>, <code>a.1</code> o <code>b.2.1</code>.</p>
+<p>Si la consola no puede imprimir caracteres como <code>■</code>, activa UTF-8 antes de ejecutar:</p>
+<pre><code class="language-powershell">$env:PYTHONUTF8 = &quot;1&quot;
+python over_main.py</code></pre>
+<p>También puede utilizarse:</p>
+<pre><code class="language-powershell">python -X utf8 over_main.py</code></pre>
+<h2 id="elegir-el-archivo-de-menu">Elegir el archivo de menú</h2>
+<p>La ruta se declara explícitamente en <code>over_main.py</code>:</p>
+<pre><code class="language-python">ARCHIVO_MENU = Path(__file__).resolve().with_name(&quot;menu.txt&quot;)</code></pre>
+<p>Para probar el ejemplo por secciones:</p>
+<pre><code class="language-python">ARCHIVO_MENU = Path(__file__).resolve().with_name(&quot;menu_interactivo.txt&quot;)</code></pre>
+<p>Puedes crear tantos archivos como necesites:</p>
+<pre><code class="language-text">menu.txt
+menu_interactivo.txt
+menu_pruebas.txt
+menu_administracion.txt</code></pre>
+<p>Solo hay que cambiar <code>ARCHIVO_MENU</code>; no es necesario crear otro lanzador.</p>
+<p>Si los menús están dentro de una subcarpeta:</p>
+<pre><code class="language-python">ARCHIVO_MENU = Path(__file__).resolve().parent / &quot;menus&quot; / &quot;menu_pruebas.txt&quot;</code></pre>
+<p>Una ruta inexistente detiene el arranque e informa de la ruta buscada.</p>
+<h2 id="elegir-el-modulo-de-acciones">Elegir el módulo de acciones</h2>
+<p>El módulo es opcional y puede tener cualquier nombre. Debe importarse en <code>over_main.py</code> con el alias <code>ACCIONES</code>:</p>
+<pre><code class="language-python">import funciones_over_main as ACCIONES</code></pre>
+<p>También sería válido:</p>
+<pre><code class="language-python">import acciones_historia as ACCIONES</code></pre>
+<p>El preparador no depende del nombre del archivo; recibe el módulo importado.</p>
+<h3 id="ejecutar-sin-modulo-de-acciones">Ejecutar sin módulo de acciones</h3>
+<p>Elimina o comenta el import y declara:</p>
+<pre><code class="language-python">ACCIONES = None</code></pre>
+<p>En ese modo:</p>
+<ul><li>Las funciones escritas después de <code>&gt;&gt;&gt;</code> quedan como <code>None</code>.</li><li>Las referencias <code>&gt;&gt;&gt; [Seccion]</code> continúan funcionando.</li><li>La aplicación muestra un aviso con las líneas que han quedado sin función.</li><li>La sintaxis de los nombres de función sigue validándose.</li></ul>
+<h3 id="validacion-cuando-existe-un-modulo">Validación cuando existe un módulo</h3>
+<p>Cuando <code>ACCIONES</code> contiene un módulo:</p>
+<ul><li>Una función existente y ejecutable se asocia a la opción.</li><li>Una función inexistente detiene el arranque e indica archivo y línea.</li><li>Un atributo existente que no sea ejecutable también detiene el arranque.</li></ul>
+<p>Si deseas dividir muchas acciones entre varios archivos, utiliza un módulo común que importe y exponga las funciones de los demás módulos.</p>
+<h2 id="formato-basico-de-menu-txt">Formato básico de <code>menu.txt</code></h2>
+<p>Cada línea contiene un título visible. Cuatro espacios representan un nivel:</p>
+<pre><code class="language-text">Historia
+    Historia Medieval
+        Alta Edad Media
+        Baja Edad Media
+Geografia de España
+    Rios de España
+    Sistemas Montañosos</code></pre>
+<p>Como no hay encabezado, el preparador crea internamente una raíz llamada <code>Menu</code>. El encabezado mostrado será <code>Menu</code>.</p>
+<h3 id="asociar-funciones">Asociar funciones</h3>
+<p>El separador <code>&gt;&gt;&gt;</code> une el título con el nombre de una función:</p>
+<pre><code class="language-text">Historia &gt;&gt;&gt; funcion_historia
+    Historia Medieval
+        Alta Edad Media &gt;&gt;&gt; exe_alta
+        Baja Edad Media &gt;&gt;&gt; exe_baja
+Geografia de España
+    Rios de España &gt;&gt;&gt; exe_rios</code></pre>
+<p>Las funciones se buscan dentro del módulo importado como <code>ACCIONES</code>.</p>
+<p>Una línea sin <code>&gt;&gt;&gt;</code> conserva la función <code>None</code>.</p>
+<h2 id="funciones-con-parametros">Funciones con parámetros</h2>
+<p>Los argumentos no se escriben dentro del TXT. Esto no es válido:</p>
+<pre><code class="language-text">Primera Guerra Mundial &gt;&gt;&gt; exe_mundial(1)</code></pre>
+<p>Debe utilizarse un envoltorio sin parámetros:</p>
+<pre><code class="language-text">Primera Guerra Mundial &gt;&gt;&gt; exe_mundial</code></pre>
+<p>Ejemplo del módulo de acciones:</p>
+<pre><code class="language-python">def exe_mundial():
+    # ■ EL ENVOLTORIO PIDE O PREPARA LOS PARAMETROS.
+    numero = input(&quot;Introduce 1 o 2: &quot;).strip()
+    if numero in (&quot;1&quot;, &quot;2&quot;):
+        _exe_mundial(int(numero))
+
+
+def _exe_mundial(numero):
+    # ■ ESTA FUNCION INTERNA EJECUTA LA ACCION REAL.
+    print(f&quot;{numero}ª Guerra Mundial&quot;)</code></pre>
+<p>No es necesario utilizar lambdas y el nombre visible de la función permanece legible dentro de las ayudas de XindeX.</p>
+<h2 id="menu-con-una-seccion-explicita">Menú con una sección explícita</h2>
+<p>Este archivo produce el mismo árbol que un menú normal, pero su raíz se llama <code>Humanidades</code>:</p>
+<pre><code class="language-text">[Humanidades]
+Historia &gt;&gt;&gt; funcion_historia
+    Historia Medieval
+        Alta Edad Media &gt;&gt;&gt; exe_alta
+        Baja Edad Media &gt;&gt;&gt; exe_baja
+Geografia de España
+    Rios de España &gt;&gt;&gt; exe_rios</code></pre>
+<p>El encabezado <code>[Humanidades]</code> no aparece como una opción del cuerpo. Define el nombre y la cabecera del menú raíz.</p>
+<h2 id="menu-interactivo-por-secciones">Menú interactivo por secciones</h2>
+<p>La primera sección es siempre el menú principal. Una referencia entre corchetes abre otro <code>Over_Main</code> independiente:</p>
+<pre><code class="language-text">[Asignaturas]
+Humanidades &gt;&gt;&gt; [Humanidades]
+Ciencias &gt;&gt;&gt; [Ciencias]
+
+[Humanidades]
+Historia
+    Historia Medieval
+        Alta Edad Media &gt;&gt;&gt; exe_alta
+        Baja Edad Media &gt;&gt;&gt; exe_baja
+Geografia de España
+    Rios de España &gt;&gt;&gt; exe_rios
+
+[Ciencias]
+Matematicas
+    Teorema de Pitagoras &gt;&gt;&gt; exe_pitagoras
+    Teorema de Tales &gt;&gt;&gt; exe_tales
+Fisica &gt;&gt;&gt; exe_fisica
+    Teorema de Arquimedes &gt;&gt;&gt; exe_arquimedes</code></pre>
+<p>Comportamiento:</p>
+<ol><li>Arranca la primera sección: <code>Asignaturas</code>.</li><li><code>Humanidades</code> abre un nuevo menú con sus propios índices.</li><li><code>&lt;&lt;&lt;</code> cierra <code>Humanidades</code> y devuelve el control a <code>Asignaturas</code>.</li><li><code>Ciencias</code> funciona de la misma manera.</li></ol>
+<p>Los menús raíz y las secciones utilizan <code>b_mode_all=True</code>, por lo que una categoría puede tener hijos y ejecutar también su propia función.</p>
+<h2 id="raiz-implicita-y-secciones-posteriores">Raíz implícita y secciones posteriores</h2>
+<p>No es obligatorio comenzar con un encabezado. El contenido inicial pertenece a la raíz implícita <code>Menu</code>, y más abajo pueden declararse otras secciones:</p>
+<pre><code class="language-text">Historia &gt;&gt;&gt; funcion_historia
+Geografia de España
+    Rios de España &gt;&gt;&gt; [Rios España]
+    Sistemas Montañosos &gt;&gt;&gt; exe_sistemas
+
+[Rios España]
+Mino &gt;&gt;&gt; mino
+Duero &gt;&gt;&gt; duero
+Tajo</code></pre>
+<p>El ejemplo equivale internamente a:</p>
+<pre><code class="language-text">[Menu]
+Historia &gt;&gt;&gt; funcion_historia
+Geografia de España
+    Rios de España &gt;&gt;&gt; [Rios España]
+    Sistemas Montañosos &gt;&gt;&gt; exe_sistemas
+
+[Rios España]
+Mino &gt;&gt;&gt; mino
+Duero &gt;&gt;&gt; duero
+Tajo</code></pre>
+<p>Todos los elementos de la raíz implícita deben aparecer antes del primer encabezado. Después de <code>[Rios España]</code>, las líneas pertenecen a esa sección hasta encontrar otro encabezado.</p>
+<p>Las referencias pueden apuntar a secciones declaradas más abajo porque todo el archivo se valida antes de crear el primer menú.</p>
+<h2 id="secciones-pendientes-o-vacias">Secciones pendientes o vacías</h2>
+<h3 id="referencia-a-una-seccion-inexistente">Referencia a una sección inexistente</h3>
+<pre><code class="language-text">[Asignaturas]
+Humanidades &gt;&gt;&gt; [Humanidades]</code></pre>
+<p>Si <code>[Humanidades]</code> todavía no existe:</p>
+<ul><li>El arranque continúa.</li><li>Se muestra un aviso con archivo y línea.</li><li><code>Humanidades</code> permanece visible con función <code>None</code>.</li><li>Al añadir posteriormente <code>[Humanidades]</code>, la navegación comienza a funcionar.</li></ul>
+<h3 id="seccion-existente-pero-vacia">Sección existente pero vacía</h3>
+<pre><code class="language-text">[Asignaturas]
+Ciencias &gt;&gt;&gt; [Ciencias]
+
+[Ciencias]</code></pre>
+<p>La sección puede abrirse. XindeX muestra en el cuerpo un elemento informativo similar a:</p>
+<pre><code class="language-text">AVISO: Seccion [Ciencias] sin contenido (menu.txt, linea 4)</code></pre>
+<p>El elemento no ejecuta ninguna función y permite regresar con <code>&lt;&lt;&lt;</code>.</p>
+<h2 id="reglas-de-indentacion-y-tabuladores">Reglas de indentación y tabuladores</h2>
+<ul><li>Cada nivel equivale a cuatro espacios.</li><li>Un tabulador inicial equivale a cuatro espacios.</li><li>Se pueden mezclar espacios y tabuladores si el resultado es múltiplo de cuatro.</li><li>Los tabuladores después del título se consideran alineación visual.</li><li>Los espacios y tabuladores alrededor de <code>&gt;&gt;&gt;</code> no forman parte del título.</li><li>Las líneas vacías se ignoran.</li><li>No se puede saltar un nivel sin que exista su padre.</li></ul>
+<p>Ejemplos equivalentes:</p>
+<pre><code class="language-text">Ciencias &gt;&gt;&gt; [Ciencias]
+Ciencias        &gt;&gt;&gt; [Ciencias]
+Ciencias	&gt;&gt;&gt;	[Ciencias]</code></pre>
+<p>Si una línea tiene una indentación incorrecta:</p>
+<ul><li>Se registra un aviso.</li><li>La línea se ignora.</li><li>También se ignoran sus descendientes.</li><li>La lectura continúa cuando aparece un nivel igual o menor.</li></ul>
+<p>Esto impide conectar accidentalmente una rama con otro padre.</p>
+<h2 id="validaciones-del-archivo">Validaciones del archivo</h2>
+<p>El preparador analiza todo el TXT antes de modificar XindeX.</p>
+<div class="table-scroll"><table><thead><tr><th>Situación</th><th>Resultado</th></tr></thead><tbody><tr><td>Archivo inexistente</td><td>Error fatal con ruta absoluta.</td></tr><tr><td>Archivo vacío</td><td>Error fatal.</td></tr><tr><td>Indentación incorrecta</td><td>Aviso; se descarta la línea y su rama.</td></tr><tr><td>Salto directo de nivel</td><td>Aviso; se descarta la rama.</td></tr><tr><td>Título hermano repetido</td><td>Error con línea, primera aparición y títulos válidos.</td></tr><tr><td>Sección repetida</td><td>Error con línea y primera aparición.</td></tr><tr><td>Función con paréntesis o argumentos</td><td>Error de nombre de función.</td></tr><tr><td>Función inexistente con <code>ACCIONES</code> configurado</td><td>Error con archivo y línea.</td></tr><tr><td>Función escrita sin módulo de acciones</td><td>Aviso; queda como <code>None</code>.</td></tr><tr><td>Referencia a sección inexistente</td><td>Aviso; queda como <code>None</code>.</td></tr><tr><td>Referencia circular entre secciones</td><td>Error fatal.</td></tr><tr><td>Sección no accesible desde la principal</td><td>Aviso.</td></tr><tr><td>Sección vacía</td><td>Aviso y elemento informativo en el cuerpo.</td></tr><tr><td>Referencia de sección con hijos locales</td><td>Error fatal.</td></tr></tbody></table></div>
+<p>Los títulos repetidos se comprueban entre elementos hermanos ignorando mayúsculas y minúsculas. El mismo título sí puede aparecer en ramas o secciones diferentes.</p>
+<h2 id="controles-de-xindex">Controles de XindeX</h2>
+<p>Además de seleccionar un índice visible, <code>Over_Main</code> reconoce:</p>
+<div class="table-scroll"><table><thead><tr><th>Entrada</th><th>Acción</th></tr></thead><tbody><tr><td><code>&lt;&lt;&lt;</code></td><td>Sale del menú actual. En una sección enlazada, vuelve al anterior.</td></tr><tr><td><code>&lt;</code></td><td>Limpia y vuelve a dibujar el menú.</td></tr><tr><td><code>?</code></td><td>Muestra el índice con definiciones y funciones.</td></tr><tr><td><code>??</code></td><td>Muestra la ayuda de controles.</td></tr><tr><td><code>help</code></td><td>Muestra la ayuda de la API.</td></tr><tr><td><code>#</code></td><td>Alterna el modo de ejecución de padres.</td></tr><tr><td><code>@</code></td><td>Solicita un estilo visual.</td></tr><tr><td><code>$</code></td><td>Solicita un color para el marco.</td></tr><tr><td><code>**b</code></td><td>Abre como submenú interno el elemento padre indicado.</td></tr><tr><td><code>=b1</code></td><td>Muestra las líneas cuyo índice comienza por ese prefijo.</td></tr><tr><td><code>3-8</code></td><td>Muestra ese rango de filas.</td></tr><tr><td><code>&quot;procesos&quot;</code></td><td>Busca ese texto en el índice actual.</td></tr><tr><td><code>=&gt;c2</code></td><td>Ejecuta la función en un proceso independiente.</td></tr><tr><td><code>[c2]</code></td><td>Ejecuta la función como proceso demonio.</td></tr><tr><td><code>list</code> / <code>listar</code></td><td>Lista los procesos iniciados.</td></tr><tr><td><code>stop 1234</code> / <code>kill 1234</code></td><td>Detiene el proceso con ese PID.</td></tr></tbody></table></div>
+<p>Los índices son ejemplos. Debes utilizar índices que existan en el menú mostrado.</p>
+<h2 id="configuracion-de-over-main">Configuración de <code>Over_Main</code></h2>
+<p>El punto de entrada crea el menú con:</p>
+<pre><code class="language-python">menu_principal = Over_Main(
+    tipo_index=&quot;a&quot;,
+    b_mode_all=True,
+    b_loop=True,
+)</code></pre>
+<div class="table-scroll"><table><thead><tr><th>Parámetro</th><th>Uso</th></tr></thead><tbody><tr><td><code>tipo_index</code></td><td>Formato: <code>&quot;1&quot;</code>, <code>&quot;a&quot;</code>, <code>&quot;A&quot;</code>, <code>&quot;a1&quot;</code>, <code>&quot;1a&quot;</code>, <code>&quot;A1&quot;</code> o <code>&quot;1A&quot;</code>.</td></tr><tr><td><code>b_mode_all</code></td><td><code>True</code> permite ejecutar categorías con hijos; <code>False</code> las trata como directorios.</td></tr><tr><td><code>b_loop</code></td><td><code>True</code> mantiene el menú activo hasta recibir <code>&lt;&lt;&lt;</code>.</td></tr></tbody></table></div>
+<p>Las secciones enlazadas se crean actualmente con índice <code>a</code>, <code>b_mode_all=True</code> y <code>b_loop=True</code>.</p>
+<h2 id="usar-xindex-directamente-con-addx">Usar XindeX directamente con <code>addX()</code></h2>
+<p>El formato TXT es la vía recomendada. También puede utilizarse el motor de forma manual:</p>
+<pre><code class="language-python">from XindeX.classXindeX import Over_Main
+
+
+def saludar():
+    print(&quot;Hola desde XindeX&quot;)
+
+
+menu = Over_Main(tipo_index=&quot;a&quot;, b_mode_all=True, b_loop=True)
+
+menu.addX(
+    titulo=&quot;principal&quot;,
+    padre=None,
+    ipadre=None,
+    lst_items=[
+        (&quot;Acciones&quot;, None),
+        (&quot;Saludar&quot;, saludar),
+    ],
+)
+
+menu.addX(
+    titulo=&quot;acciones&quot;,
+    padre=&quot;principal&quot;,
+    ipadre=&quot;Acciones&quot;,
+    lst_items=[
+        (&quot;Otra opción&quot;, None),
+    ],
+)
+
+menu.mystyca(
+    titulo=&quot;principal&quot;,
+    head_datapush=&quot;Mi aplicación&quot;,
+    pad_x=5,
+)</code></pre>
+<h3 id="api-minima">API mínima</h3>
+<h4 id="addx-titulo-lst-items-padre-ipadre"><code>addX(titulo, lst_items, padre, ipadre)</code></h4>
+<ul><li><code>titulo</code>: identificador único del menú.</li><li><code>lst_items</code>: lista de tuplas <code>(texto_visible, funcion)</code>.</li><li><code>padre</code>: título del menú padre o <code>None</code> para la raíz.</li><li><code>ipadre</code>: texto o posición del elemento donde se conecta el submenú.</li></ul>
+<h4 id="mystyca-titulo-head-datapush-none-pad-x-15"><code>mystyca(titulo, head_datapush=None, pad_x=15)</code></h4>
+<ul><li><code>titulo</code>: identificador del menú raíz.</li><li><code>head_datapush</code>: contenido de la cabecera.</li><li><code>pad_x</code>: espacio entre el contenido y el borde derecho.</li></ul>
+<h2 id="estructura-del-proyecto">Estructura del proyecto</h2>
+<pre><code class="language-text">XindeXFranky/
+├── XindeX/
+│   ├── __init__.py          # Paquete Python
+│   ├── classXindeX.py       # MenuDvd, XindeX y Over_Main
+│   ├── Franky.py            # Tableros, rangos, marcos y renderizado
+│   ├── prep_menu.py         # Lectura, validación y creación desde TXT
+│   ├── dato_seguro/         # Entrada, validación y utilidades de terminal
+│   │   ├── __init__.py      # Interfaz pública del paquete
+│   │   ├── sdata.py         # Fachada Sdata y validación coordinada
+│   │   ├── sdata_console.py # Petición de datos por consola
+│   │   ├── sdata_validators.py # Conversores y validadores puros
+│   │   └── terminal_utils.py   # big_text y utilidades visuales
+│   └── menuDvd.py           # Utilidades antiguas de menú simple
+├── funciones_over_main.py   # Módulo de acciones predeterminado
+├── menu.txt                 # Ejemplo con raíz implícita Menu
+├── menu_interactivo.txt     # Ejemplo con secciones enlazadas
+├── over_main.py             # Único punto de entrada
+├── requirements.txt         # Dependencias
+└── README.md</code></pre>
+<h2 id="componentes-principales">Componentes principales</h2>
+<ul><li><code>PreparadorMenu</code>: interpreta, valida y construye menús normales o por secciones.</li><li><code>MenuDvd</code>: representa un menú y asocia títulos con funciones.</li><li><code>XindeX</code>: organiza la genealogía y genera los índices.</li><li><code>Over_Main</code>: añade navegación, filtros, procesos y controles avanzados.</li><li><code>F_r_a_n_k_y</code>: dibuja la cabecera, el cuerpo, el pie y los marcos.</li><li><code>dato_seguro</code>: separa la entrada por consola, la validación de datos y las utilidades visuales. Expone <code>Sdata</code> desde <code>XindeX.dato_seguro</code>.</li></ul>
+<h2 id="solucion-de-problemas">Solución de problemas</h2>
+<h3 id="no-se-encontro-el-archivo"><code>No se encontro el archivo ...</code></h3>
+<p>Comprueba <code>ARCHIVO_MENU</code> en <code>over_main.py</code>. La ruta se resuelve desde la carpeta del lanzador, no desde el directorio desde el que se ejecuta Python.</p>
+<h3 id="no-module-named-colorama-o-no-module-named-pyfiglet"><code>No module named colorama</code> o <code>No module named pyfiglet</code></h3>
+<p>Activa el entorno virtual e instala las dependencias:</p>
+<pre><code class="language-powershell">python -m pip install -r requirements.txt</code></pre>
+<h3 id="la-funcion-queda-como-none">La función queda como <code>None</code></h3>
+<p>Comprueba si <code>ACCIONES</code> está configurado. Sin módulo de acciones, todas las funciones del TXT quedan deliberadamente como <code>None</code>.</p>
+<h3 id="no-existe-la-funcion"><code>No existe la funcion ...</code></h3>
+<p>Comprueba que:</p>
+<ul><li>El nombre del TXT coincide exactamente con el nombre Python.</li><li>La función está definida en el módulo importado como <code>ACCIONES</code>.</li><li>Se ha escrito sin paréntesis.</li><li>El atributo es una función ejecutable.</li></ul>
+<h3 id="una-seccion-no-se-abre">Una sección no se abre</h3>
+<p>Comprueba que la referencia y el encabezado coincidan:</p>
+<pre><code class="language-text">Rios &gt;&gt;&gt; [Rios España]
+
+[Rios España]</code></pre>
+<p>Una sección inexistente genera un aviso y deja la acción como <code>None</code>.</p>
+<h3 id="el-menu-muestra-caracteres-incorrectos">El menú muestra caracteres incorrectos</h3>
+<p>Ejecuta Python en UTF-8:</p>
+<pre><code class="language-powershell">$env:PYTHONUTF8 = &quot;1&quot;
+python over_main.py</code></pre>
+<h2 id="desarrollo">Desarrollo</h2>
+<ul><li>Las funciones usadas con <code>multiprocessing</code> deben declararse en el nivel superior de un módulo.</li><li>En Windows debe conservarse <code>multiprocessing.freeze_support()</code> dentro del bloque <code>if __name__ == &quot;__main__&quot;</code>.</li><li>El archivo completo se valida antes de llamar al primer <code>addX()</code>.</li><li>Los identificadores internos de submenús se generan automáticamente.</li><li><code>menuDvd.py</code> es una utilidad antigua y no participa en el flujo actual de <code>over_main.py</code>.</li><li>El proyecto no incluye todavía una suite automatizada de pruebas persistente.</li></ul>
+<h2 id="estado-y-licencia">Estado y licencia</h2>
+<p>El proyecto está en desarrollo y su interfaz actual es de terminal.</p>
+<p>El repositorio no incluye actualmente un archivo de licencia. Antes de redistribuirlo o reutilizarlo fuera del proyecto, añade una licencia que defina las condiciones de uso.</p>
+            </div>
+        </section>
     </main>
 
     <noscript>Esta demostración necesita JavaScript para cargar Python en el navegador.</noscript>
