@@ -326,6 +326,48 @@ h2 {
 .browser-note strong { display: block; margin-bottom: .35rem; }
 .browser-note p { margin-bottom: 0; color: var(--muted); font-size: .9rem; }
 
+/* ■ DOCUMENTACION DEL PROYECTO CON EL MISMO ESTILO QUE FRANKY WEB. */
+.project-documentation {
+    max-width: 800px;
+    margin-top: 2.5rem;
+    color: var(--muted);
+    font-size: .9rem;
+}
+.project-documentation h2 { margin: 2.5rem 0 1rem; color: var(--ink); }
+.project-documentation h3 { margin: 1.75rem 0 .75rem; color: var(--ink); }
+.project-documentation h4 { margin: 1.5rem 0 .65rem; color: var(--ink); }
+.project-documentation p,
+.project-documentation ul,
+.project-documentation ol { line-height: 1.7; }
+.project-documentation a { color: var(--accent); }
+.project-documentation code {
+    padding: .1rem .3rem;
+    color: var(--ink);
+    background: rgba(41, 43, 43, .08);
+}
+.project-documentation pre {
+    padding: 1rem;
+    overflow-x: auto;
+    border: 1px solid var(--terminal-line);
+    border-radius: 6px;
+    background: var(--terminal);
+    color: var(--terminal-text);
+    font: 400 .85rem/1.55 var(--font);
+}
+.project-documentation pre code { padding: 0; color: inherit; background: none; }
+
+/* ■ LAS TABLAS DEL README CONSERVAN EL MISMO ANCHO Y PUEDEN DESPLAZARSE EN MOVIL. */
+.table-scroll { margin: 1rem 0; overflow-x: auto; }
+.project-documentation table { width: 100%; border-collapse: collapse; }
+.project-documentation th,
+.project-documentation td {
+    padding: .65rem .75rem;
+    border: 1px solid rgba(41, 43, 43, .18);
+    text-align: left;
+    vertical-align: top;
+}
+.project-documentation th { color: var(--ink); background: rgba(41, 43, 43, .08); }
+
 @media (max-width: 620px) {
     .terminal-bar { align-items: flex-start; }
     .terminal-command__row { grid-template-columns: auto minmax(0, 1fr); }

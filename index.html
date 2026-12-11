@@ -10,59 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://pyscript.net/releases/2026.7.3/core.css">
     <script type="module" src="https://pyscript.net/releases/2026.7.3/core.js"></script>
-    <link rel="stylesheet" href="./xindex_web/css/styles.css">
-
-    <style>
-        .project-documentation {
-            margin-top: 3.5rem;
-            padding-top: 2rem;
-            border-top: 1px solid #d5d4ce;
-        }
-        .project-documentation > h2 {
-            margin: 0 0 2rem;
-            color: var(--ink);
-            font-size: clamp(1.35rem, 3vw, 1.8rem);
-        }
-        .documentation-content {
-            max-width: 900px;
-            color: var(--muted);
-            line-height: 1.75;
-        }
-        .documentation-content h2,
-        .documentation-content h3,
-        .documentation-content h4 {
-            margin: 2.5rem 0 1rem;
-            color: var(--ink);
-            letter-spacing: -.025em;
-        }
-        .documentation-content h2 { font-size: clamp(1.25rem, 3vw, 1.65rem); }
-        .documentation-content h3 { font-size: 1.15rem; }
-        .documentation-content h4 { font-size: 1rem; }
-        .documentation-content p,
-        .documentation-content ul,
-        .documentation-content ol { margin: 0 0 1.1rem; }
-        .documentation-content li + li { margin-top: .35rem; }
-        .documentation-content code {
-            padding: .12rem .32rem;
-            color: #8f351f;
-            background: #ebe8df;
-        }
-        .documentation-content pre {
-            margin: 1.25rem 0 1.75rem;
-            padding: 1rem 1.2rem;
-            overflow-x: auto;
-            color: var(--terminal-text);
-            background: var(--terminal);
-            border: 1px solid var(--terminal-line);
-        }
-        .documentation-content pre code { padding: 0; color: inherit; background: transparent; }
-        .documentation-content img { max-width: 100%; vertical-align: middle; }
-        .table-scroll { margin: 1.25rem 0 1.75rem; overflow-x: auto; }
-        .documentation-content table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-        .documentation-content th,
-        .documentation-content td { padding: .7rem .8rem; border: 1px solid #d5d4ce; text-align: left; vertical-align: top; }
-        .documentation-content th { color: var(--ink); background: #ebe8df; }
-    </style>
+    <link rel="stylesheet" href="./xindex_web/css/styles.css?v=xindex-readme">
 </head>
 <body>
     <main class="app-shell">
@@ -165,10 +113,7 @@
             </form>
         </section>
 
-        <section class="project-documentation" aria-labelledby="documentation-title">
-            <h2 id="documentation-title">Documentación del proyecto</h2>
-            <div class="documentation-content">
-<p><img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&amp;logoColor=white" alt="Python" loading="lazy"> <img src="https://img.shields.io/badge/interfaz-terminal-2F3136" alt="Interfaz" loading="lazy"> <img src="https://img.shields.io/badge/entorno_principal-Windows-0078D4?logo=windows" alt="Plataforma" loading="lazy"> <img src="https://img.shields.io/badge/estado-en_desarrollo-F59E0B" alt="Estado" loading="lazy"></p>
+        <article class="project-documentation">
 <h2 id="que-permite-hacer">Qué permite hacer</h2>
 <ul><li>Crear menús de profundidad variable mediante indentación.</li><li>Mantener varios archivos de menú y elegir cuál ejecutar desde <code>over_main.py</code>.</li><li>Usar una raíz implícita llamada <code>Menu</code> o declarar una raíz <code>[Nombre]</code>.</li><li>Abrir secciones independientes desde una opción del menú.</li><li>Asociar opciones con funciones de un módulo Python opcional.</li><li>Ejecutar funciones en elementos finales y en categorías con hijos.</li><li>Usar índices numéricos, alfabéticos o mixtos.</li><li>Buscar, filtrar y mostrar rangos del índice.</li><li>Cambiar estilos, colores y marcos de la terminal.</li><li>Ejecutar acciones directamente, en segundo plano o como procesos demonio.</li></ul>
 <p>El proyecto utiliza un único punto de entrada: <code>over_main.py</code>.</p>
@@ -454,8 +399,7 @@ python over_main.py</code></pre>
 <h2 id="estado-y-licencia">Estado y licencia</h2>
 <p>El proyecto está en desarrollo y su interfaz actual es de terminal.</p>
 <p>El repositorio no incluye actualmente un archivo de licencia. Antes de redistribuirlo o reutilizarlo fuera del proyecto, añade una licencia que defina las condiciones de uso.</p>
-            </div>
-        </section>
+        </article>
     </main>
 
     <noscript>Esta demostración necesita JavaScript para cargar Python en el navegador.</noscript>
