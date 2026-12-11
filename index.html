@@ -3,26 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Adaptación web de XindeX ejecutada con Python en el navegador.">
-    <title>XindeX Web</title>
+    <meta name="description" content="XindeX Franky: motor de menús jerárquicos para terminal, adaptado al navegador.">
+    <title>XindeX Franky</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://pyscript.net/releases/2026.7.3/core.css">
     <script type="module" src="https://pyscript.net/releases/2026.7.3/core.js"></script>
-    <link rel="stylesheet" href="./xindex_web/css/styles.css?v=xindex-readme">
+    <link rel="stylesheet" href="./xindex_web/css/styles.css?v=xindex-franky-readme">
 </head>
 <body>
     <main class="app-shell">
         <header class="project-heading">
             <p class="eyebrow">Versión web</p>
-            <h1>XindeX</h1>
+            <h1>XindeX_Franky</h1>
             <div class="stack-tags" aria-label="Tecnologías utilizadas">
-                <span class="stack-tag stack-tag--python">Python</span>
-                <span class="stack-tag">PyScript</span>
-                <span class="stack-tag">Pyodide</span>
-                <span class="stack-tag">XindeX</span>
-                <span class="stack-tag stack-tag--terminal">Web CLI</span>
+                <span class="stack-tag stack-tag--python">Python 3.12+</span>
+                <span class="stack-tag stack-tag--terminal">Interfaz terminal</span>
+                <span class="stack-tag stack-tag--windows">Entorno principal: Windows</span>
+                <span class="stack-tag stack-tag--development">En desarrollo</span>
             </div>
             <p class="project-summary">
                 Motor de menús jerárquicos para terminal. Los menús se escriben en archivos de texto y cada opción puede ejecutar una función de Python o abrir otra sección.
@@ -112,6 +111,13 @@
                 </div>
             </form>
         </section>
+
+        <aside class="browser-note" aria-label="Compatibilidad de la versión web">
+            <strong>Compatibilidad web</strong>
+            <p>
+                Los procesos independientes, demonios y comandos propios de Windows siguen disponibles únicamente en la versión CLI original.
+            </p>
+        </aside>
 
         <article class="project-documentation">
 <h2 id="que-permite-hacer">Qué permite hacer</h2>

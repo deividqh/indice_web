@@ -25,9 +25,9 @@ body {
 a { color: inherit; text-underline-offset: .3rem; }
 
 .app-shell {
-    width: min(1120px, calc(100% - 2rem));
+    width: min(900px, calc(100% - 2rem));
     margin: 0 auto;
-    padding: clamp(2.5rem, 7vw, 6rem) 0;
+    padding: clamp(2rem, 6vw, 4.5rem) 0;
 }
 
 .project-heading { margin-bottom: 2.5rem; }
@@ -43,9 +43,10 @@ a { color: inherit; text-underline-offset: .3rem; }
 h1, h2, p { margin-top: 0; }
 h1 {
     margin-bottom: 1.25rem;
-    font-size: clamp(3rem, 10vw, 7rem);
+    font-size: clamp(2.1rem, 9vw, 5.5rem);
     line-height: 1;
     letter-spacing: -.075em;
+    overflow-wrap: anywhere;
 }
 h2 {
     margin: 0;
@@ -72,6 +73,8 @@ h2 {
 }
 .stack-tag--python { color: #2a2500; background: #f3dc55; border-color: #d2bb38; }
 .stack-tag--terminal { color: #fff; background: #3f4648; border-color: #3f4648; }
+.stack-tag--windows { color: #fff; background: #0078d4; border-color: #006cbe; }
+.stack-tag--development { color: #2a2100; background: #f6b93b; border-color: #d99a1c; }
 
 .terminal {
     position: relative;
@@ -318,8 +321,9 @@ h2 {
 .button-primary { background: var(--accent); }
 
 .browser-note {
-    max-width: 800px;
+    max-width: 900px;
     margin-top: 2.5rem;
+    padding-top: .2rem;
     padding-left: 1rem;
     border-left: 3px solid var(--accent);
 }
@@ -328,8 +332,8 @@ h2 {
 
 /* ■ DOCUMENTACION DEL PROYECTO CON EL MISMO ESTILO QUE FRANKY WEB. */
 .project-documentation {
-    max-width: 800px;
-    margin-top: 2.5rem;
+    max-width: 900px;
+    margin-top: 3.5rem;
     color: var(--muted);
     font-size: .9rem;
 }
@@ -339,6 +343,10 @@ h2 {
 .project-documentation p,
 .project-documentation ul,
 .project-documentation ol { line-height: 1.7; }
+.project-documentation p,
+.project-documentation li,
+.project-documentation h3,
+.project-documentation h4 { overflow-wrap: anywhere; }
 .project-documentation a { color: var(--accent); }
 .project-documentation code {
     padding: .1rem .3rem;
@@ -346,8 +354,11 @@ h2 {
     background: rgba(41, 43, 43, .08);
 }
 .project-documentation pre {
+    width: 100%;
+    max-width: 100%;
     padding: 1rem;
     overflow-x: auto;
+    contain: inline-size;
     border: 1px solid var(--terminal-line);
     border-radius: 6px;
     background: var(--terminal);
@@ -357,7 +368,13 @@ h2 {
 .project-documentation pre code { padding: 0; color: inherit; background: none; }
 
 /* ■ LAS TABLAS DEL README CONSERVAN EL MISMO ANCHO Y PUEDEN DESPLAZARSE EN MOVIL. */
-.table-scroll { margin: 1rem 0; overflow-x: auto; }
+.table-scroll {
+    width: 100%;
+    max-width: 100%;
+    margin: 1rem 0;
+    overflow-x: auto;
+    contain: inline-size;
+}
 .project-documentation table { width: 100%; border-collapse: collapse; }
 .project-documentation th,
 .project-documentation td {
