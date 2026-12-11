@@ -1,22 +1,24 @@
-F_RANK_Y ► info_TABLERO
-VER TABLERO(Imprimir) ► info_IMPRIMIR
-    Ver en modo Maximo de Columna ► print_max
-    Ver en modo literal o mosaico ► print_literal
-    Ver con todas las columnas al mismo ancho ► print_fixed
-    Ver con lista de anchos fija ► print_personal
-    Ver Fila Origen - Fila Destino ► print_from_to
-INSERTAR DATOS ► info_push
-    Insertar matriz de valores ► matriz_to_tablero
-    Insertar lista de valores ► push_lista
-    Insertar 1 valor en 1 Celda ► push_celda
-BORRAR DATOS ► info_DEL
-    Borrar Contenido de una fila ► del_fila
-    Borrar Contenido de una columna ► del_columna
-    Borrar Contenido de una celda ► del_celda
-OBTENER DATOS DEL TABLERO ► info_GETTING
-    Obtener valor x nombre de celda ► get_celda
-    Obtener matriz de valores ► get_matriz_values
-ACCIONES SOBRE EL TABLERO
-    Push matriz de ejemplo sobre el Tablero ► push_masivo
-    Ver datos generales ► get_datos_generales
-    Cambiar tipo de marco ► set_estilo_marco
+CONOCER LA ESTRUCTURA
+    Ver estructura de ejemplo ► ver_estructura_ejemplo
+    Ver resumen ► ver_resumen_estructura
+    Ver claves planas ► ver_claves_planas
+    Ver indice clave-posicion ► ver_indice_clave_posicion
+    Ver valores actuales ► ver_valores_actuales
+    Ver estado completo del objeto ► ver_estado_completo
+CONSULTAR LA ESTRUCTURA
+    Obtener fila ► obtener_fila
+    Buscar posicion de una clave ► buscar_posicion
+    Obtener item por posicion ► obtener_item_por_posicion
+    Obtener valor por clave ► obtener_valor_por_clave
+    Obtener valor por indice ► obtener_valor_por_indice
+MODIFICAR LOS VALORES
+    Actualizar un valor ► actualizar_valor
+    Inicializar valores a None ► iniciar_valores_caja
+    Restaurar valores originales ► restaurar_valores_originales
+    Ver valores actuales ► ver_valores_actuales
+RECORRIDOS E IMPRESION
+    Ver base recursiva ► ver_base_recursiva
+    Ver datos recursivos ► obtener_datos_recursivos
+    Imprimir tabla de datos ► imprimir_tabla_datos
+PRUEBAS COMPLETAS
+    Ejecutar prueba completa automatica ► ejecutar_pruebas_completas

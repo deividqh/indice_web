@@ -8,7 +8,7 @@ La estructura se lee desde menu.txt y acciones_by_user aporta las funciones.
 """
 
 # 1. Instanciamos la terminal genérica y el objeto de negocio
-terminal = XindeXWebTerminal(title="Franky Web(Version Reducida Web)")
+terminal = XindeXWebTerminal(title="Cajas Web")
 
 
 # 2. El módulo comparte su objeto y la terminal con todas las funciones

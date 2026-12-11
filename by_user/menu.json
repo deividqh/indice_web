@@ -1,79 +1,51 @@
 [
     {
-        "titulo": "F_RANK_Y",
-        "accion": "info_TABLERO",
+        "titulo": "CONOCER LA ESTRUCTURA",
+        "accion": null,
         "submenus": [
-            {"titulo": "Como empezar", "accion": "info_begin", "submenus": []},
-            {"titulo": "Crear tablero Franky", "accion": "crear_tablero", "submenus": []},
-            {"titulo": "Inicializar tablero", "accion": "iniciar_tablero", "submenus": []},
-            {
-                "titulo": "Modo Excel", "accion": "mode_excel",
-                "submenus": [
-                    {"titulo": "Prueba Franky", "accion": "prueba1", "submenus": []},
-                    {"titulo": "Prueba sin accion", "accion": null, "submenus": []}
-                ]
-            }
+            {"titulo": "Ver estructura de ejemplo", "accion": "ver_estructura_ejemplo", "submenus": []},
+            {"titulo": "Ver resumen", "accion": "ver_resumen_estructura", "submenus": []},
+            {"titulo": "Ver claves planas", "accion": "ver_claves_planas", "submenus": []},
+            {"titulo": "Ver indice clave-posicion", "accion": "ver_indice_clave_posicion", "submenus": []},
+            {"titulo": "Ver valores actuales", "accion": "ver_valores_actuales", "submenus": []},
+            {"titulo": "Ver estado completo del objeto", "accion": "ver_estado_completo", "submenus": []}
         ]
     },
     {
-        "titulo": "IMPRIMIR", "accion": "info_IMPRIMIR",
+        "titulo": "CONSULTAR LA ESTRUCTURA",
+        "accion": null,
         "submenus": [
-            {"titulo": "Imprimir modo MAX", "accion": "print_max", "submenus": []},
-            {"titulo": "Imprimir modo literal o mosaico", "accion": "print_literal", "submenus": []},
-            {"titulo": "Imprimir modo FIXED", "accion": "print_fixed", "submenus": []},
-            {"titulo": "Imprimir con lista de anchos", "accion": "print_personal", "submenus": []},
-            {"titulo": "Imprimir desde una fila hasta otra", "accion": "print_from_to", "submenus": []}
+            {"titulo": "Obtener fila", "accion": "obtener_fila", "submenus": []},
+            {"titulo": "Buscar posicion de una clave", "accion": "buscar_posicion", "submenus": []},
+            {"titulo": "Obtener item por posicion", "accion": "obtener_item_por_posicion", "submenus": []},
+            {"titulo": "Obtener valor por clave", "accion": "obtener_valor_por_clave", "submenus": []},
+            {"titulo": "Obtener valor por indice", "accion": "obtener_valor_por_indice", "submenus": []}
         ]
     },
     {
-        "titulo": "GET", "accion": "info_GETTING",
+        "titulo": "MODIFICAR LOS VALORES",
+        "accion": null,
         "submenus": [
-            {"titulo": "Obtener filas", "accion": "get_fila", "submenus": []},
-            {"titulo": "Obtener columnas", "accion": "get_columna", "submenus": []},
-            {"titulo": "Obtener celda por fila y columna", "accion": "get_fila_columna", "submenus": []},
-            {"titulo": "Obtener valor u objeto por nombre de celda", "accion": "get_celda", "submenus": []},
-            {"titulo": "Obtener matriz de valores", "accion": "get_matriz_values", "submenus": []}
+            {"titulo": "Actualizar un valor", "accion": "actualizar_valor", "submenus": []},
+            {"titulo": "Inicializar valores a None", "accion": "iniciar_valores_caja", "submenus": []},
+            {"titulo": "Restaurar valores originales", "accion": "restaurar_valores_originales", "submenus": []},
+            {"titulo": "Ver valores actuales", "accion": "ver_valores_actuales", "submenus": []}
         ]
     },
     {
-        "titulo": "PUSH", "accion": "info_push",
+        "titulo": "RECORRIDOS E IMPRESION",
+        "accion": null,
         "submenus": [
-            {"titulo": "Insertar matriz", "accion": "matriz_to_tablero", "submenus": []},
-            {"titulo": "Insertar lista", "accion": "push_lista", "submenus": []},
-            {"titulo": "Repetir valor sobre una fila", "accion": "push_valor_over_fila", "submenus": []},
-            {"titulo": "Repetir valor sobre una columna", "accion": "push_valor_over_columna", "submenus": []},
-            {"titulo": "Insertar valor por nombre de celda", "accion": "push_celda", "submenus": []},
-            {"titulo": "Insertar valor por fila y columna", "accion": "push_fila_columna", "submenus": []}
+            {"titulo": "Ver base recursiva", "accion": "ver_base_recursiva", "submenus": []},
+            {"titulo": "Ver datos recursivos", "accion": "obtener_datos_recursivos", "submenus": []},
+            {"titulo": "Imprimir tabla de datos", "accion": "imprimir_tabla_datos", "submenus": []}
         ]
     },
     {
-        "titulo": "DEL", "accion": "info_DEL",
+        "titulo": "PRUEBAS COMPLETAS",
+        "accion": null,
         "submenus": [
-            {"titulo": "Borrar una fila", "accion": "del_fila", "submenus": []},
-            {"titulo": "Borrar una columna", "accion": "del_columna", "submenus": []},
-            {"titulo": "Borrar una celda", "accion": "del_celda", "submenus": []}
-        ]
-    },
-    {
-        "titulo": "RANGOS", "accion": "info_RANGO",
-        "submenus": [
-            {"titulo": "Crear rango", "accion": "crear_rango", "submenus": []},
-            {"titulo": "Buscar rango", "accion": "buscar_rango", "submenus": []},
-            {"titulo": "Eliminar rango", "accion": "delete_rango", "submenus": []},
-            {"titulo": "Imprimir rango por nombre", "accion": "print_rango", "submenus": []},
-            {"titulo": "Ver informacion de rangos", "accion": "ver_info_rangos", "submenus": []},
-            {"titulo": "Llevar datos a rango", "accion": "pull", "submenus": []}
-        ]
-    },
-    {
-        "titulo": "MISCELANEA", "accion": null,
-        "submenus": [
-            {"titulo": "Push masivo de ejemplo", "accion": "push_masivo", "submenus": []},
-            {"titulo": "Prueba de impresion masiva", "accion": "impresion_masiva", "submenus": []},
-            {"titulo": "Ver datos generales", "accion": "get_datos_generales", "submenus": []},
-            {"titulo": "Cambiar cabecera", "accion": "cambia_cabecera", "submenus": []},
-            {"titulo": "Cambiar pie", "accion": "cambia_pie", "submenus": []},
-            {"titulo": "Cambiar tipo de marco", "accion": "set_estilo_marco", "submenus": []}
+            {"titulo": "Ejecutar prueba completa automatica", "accion": "ejecutar_pruebas_completas", "submenus": []}
         ]
     }
 ]

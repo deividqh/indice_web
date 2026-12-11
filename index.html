@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Versión web interactiva de Franky ejecutada con Python en el navegador.">
-    <title>Franky Web</title>
+    <meta name="description" content="Versión web interactiva de Cajas ejecutada con Python en el navegador.">
+    <title>Cajas Web</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -16,7 +16,7 @@
     <main class="app-shell">
         <header class="project-heading">
             <p class="eyebrow">Versión web</p>
-            <h1>Franky</h1>
+            <h1>Cajas</h1>
             <div class="stack-tags" aria-label="Tecnologías utilizadas">
                 <span class="stack-tag stack-tag--python">Python</span>
                 <span class="stack-tag">PyScript</span>
@@ -25,11 +25,11 @@
                 <span class="stack-tag stack-tag--terminal">Web CLI</span>
             </div>
             <p class="project-summary">
-                Tableros interactivos con celdas, rangos, impresión y operaciones de datos desde el navegador.
-                La aplicación CLI completa permanece disponible en su repositorio original.
+                Estructuras anidadas de cajas y filas con consultas, actualización de valores y recorridos recursivos.
+                Toda la aplicación se ejecuta con Python directamente en el navegador.
             </p>
             <nav class="project-links" aria-label="Enlaces del proyecto">
-                <a href="https://github.com/deividqh" target="_blank" rel="noopener">Proyectos originales</a>
+                <a href="https://github.com/deividqh/Cajas" target="_blank" rel="noopener">Proyecto original Cajas</a>
                 <a href="https://github.com/deividqh/indice_web" target="_blank" rel="noopener">Código de la versión web</a>
             </nav>
         </header>
@@ -38,14 +38,14 @@
             <div class="terminal-bar">
                 <div>
                     <p class="terminal-kicker">Python en el navegador</p>
-                    <h2 id="terminal-title">Terminal Franky</h2>
+                    <h2 id="terminal-title">Terminal Cajas</h2>
                 </div>
                 <span class="terminal-status" id="runtime-status" role="status" aria-live="polite">
                     Cargando Python…
                 </span>
             </div>
 
-            <pre id="terminal-output" class="terminal-output" tabindex="0" aria-live="polite">Preparando Franky Web…</pre>
+            <pre id="terminal-output" class="terminal-output" tabindex="0" aria-live="polite">Preparando Cajas Web…</pre>
 
             <div
                 id="terminal-form-layer"
@@ -68,7 +68,7 @@
                 >
                     <header class="terminal-form-panel__header">
                         <div>
-                            <p class="terminal-form-panel__path">Franky / Acción</p>
+                            <p class="terminal-form-panel__path">Cajas / Acción</p>
                             <h3 id="action-form-title">Completar acción</h3>
                             <p id="action-form-description" class="terminal-form-panel__description"></p>
                         </div>
@@ -117,7 +117,7 @@
         <aside class="browser-note">
             <strong>Sesión temporal</strong>
             <p>
-                Los cambios se conservan mientras esta pestaña permanezca abierta. Al recargar se recupera el tablero inicial.
+                Los cambios se conservan mientras esta pestaña permanezca abierta. Al recargar se recupera la estructura inicial.
             </p>
         </aside>
     </main>

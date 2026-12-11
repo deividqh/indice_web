@@ -1,27 +1,34 @@
+import copy
+from pprint import pprint
 from typing import Any
 
-from .Franky import F_r_a_n_k_y
+from .classCajasDraw import CajasDraw
 
 
-def crear_objeto() -> F_r_a_n_k_y:
-    """Crea el tablero Franky usado durante toda la sesion web."""
-    dimension = "8x10"
-    head_datapush="Mensaje Head: (Opcional)"
-    pie_datapush="Mensaje Pie: (Opcional)"
-    pad_x = 5
-    return F_r_a_n_k_y( dimension="8x10", head_datapush=head_datapush, pie_datapush=pie_datapush, pad_x=5, )
+# eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+# Estructura usada en todas las opciones y pruebas de esta aplicacion web.
+LISTA_ESTRUCTURA_EJEMPLO = [
+    [["c:0", "c:x"], [["f:3", "f:A"], "c:4"], ["f:5", "f:9"]],
+    ["c:1", "c:6", "c:M"],
+    ["c:2", "c:7", "c:8"],
+]
 
 
-_objeto: F_r_a_n_k_y | None = None
+_objeto: CajasDraw | None = None
 _terminal: Any = None
 
 
-def configurar_acciones(objeto: F_r_a_n_k_y, terminal_web: Any) -> None:
+def crear_objeto() -> CajasDraw:
+    """Crea el objeto CajasDraw usado durante toda la sesion web."""
+    return CajasDraw(listaEstructura=copy.deepcopy(LISTA_ESTRUCTURA_EJEMPLO))
+
+
+def configurar_acciones(objeto: CajasDraw, terminal_web: Any) -> None:
     """Guarda las dos dependencias que compartirán las funciones del menú."""
     global _objeto, _terminal
 
-    if objeto is None:
-        raise ValueError("El objeto de trabajo no puede ser None.")
+    if not isinstance(objeto, CajasDraw):
+        raise TypeError("El objeto de trabajo debe ser CajasDraw.")
     if not callable(getattr(terminal_web, "pedir_datos_user", None)):
         raise TypeError("La terminal debe contener pedir_datos_user().")
 
@@ -30,769 +37,312 @@ def configurar_acciones(objeto: F_r_a_n_k_y, terminal_web: Any) -> None:
     _terminal = terminal_web
 
 
-def _reemplazar_objeto(nuevo_objeto: F_r_a_n_k_y) -> None:
-    """Sustituye el objeto activo cuando una acción crea un tablero nuevo."""
-    global _objeto
-    _objeto = nuevo_objeto
+# -------------------------------------------------------------------------
+# Pequeñas ayudas para no repetir validaciones en los formularios.
+def _cajas() -> CajasDraw:
+    if _objeto is None:
+        raise RuntimeError("Las acciones de Cajas todavía no están configuradas.")
+    return _objeto
 
 
-# ■ INFORMACION Y CREACION
-def info_TABLERO() -> None:
-    print(
-        "FRANKY representa un tablero formado por celdas.\n"
-        "Permite crear e inicializar tableros, imprimirlos, consultar valores, "
-        f"• El tablero actual tiene dimension {_objeto.dimension}.\n"
-        "• Inserta datos en el Tablero\n"
-        "• Luego Vuelve a Imprimir y Juega con todas las Opciones que hay.\n\n"
-        "...Cada accion que necesita datos los solicita en esta misma terminal."
-    )
-
-def info_begin() -> None:
-    print(
-        "COMO EMPEZAR\n"
-        f"El tablero actual tiene dimension {_objeto.dimension}.\n"
-        "Empieza Imprimiendo el tablero con cualquier accion VER. \n"
-        "Luego Inserta datos en el Tablero\n"
-        "Luego Vuelve a Imprimir y Juega con todas las Opciones que hay.\n"
-        "Cada accion que necesita datos los solicita en esta misma terminal.\n"
-        ""
-    )
+def _validar_clave(clave: str) -> tuple[bool, str]:
+    if clave in _cajas().listaKeys:
+        return True, ""
+    return False, f"La clave {clave!r} no existe."
 
 
-def crear_tablero() -> None:
-    campos = [
-        {"nombre": "filas", "etiqueta": "Número de filas", "tipo": int, "ejemplo": "8"},
-        {"nombre": "columnas", "etiqueta": "Número de columnas", "tipo": int, "ejemplo": "10"},
-        {"nombre": "pad", "etiqueta": "Pad derecho", "tipo": int, "valor_inicial": "5", "ejemplo": "5"},
-        {"nombre": "head", "etiqueta": "Mensaje de cabecera", "tipo": str, "ejemplo": "Mi tablero", "obligatorio": False, "limpiar": False},
-        {"nombre": "pie", "etiqueta": "Mensaje del pie", "tipo": str, "ejemplo": "Fin del tablero", "obligatorio": False, "limpiar": False},
-        {"nombre": "confirmar", "etiqueta": "Confirmar creación", "tipo": bool, "valor_inicial": "si", "opciones": [{"valor": "si", "etiqueta": "Sí, crear el tablero"}, {"valor": "no", "etiqueta": "No, cancelar"}]},
-    ]
+def _validar_fila(indice: int) -> tuple[bool, str]:
+    limite = _cajas().numFilas
+    if 0 <= indice < limite:
+        return True, ""
+    return False, f"Usa un índice entre 0 y {limite - 1}."
 
-    def completar(datos: dict[str, Any]) -> None:
-        if not datos["confirmar"]:
-            print("Creacion cancelada.")
-            return
-        nuevo_objeto = F_r_a_n_k_y(
-            dimension=f"{datos['filas']}x{datos['columnas']}",
-            head_datapush=datos["head"] or None,
-            pie_datapush=datos["pie"] or None,
-            pad_x=datos["pad"],
-        )
-        _reemplazar_objeto(nuevo_objeto)
-        print(f"Tablero Franky creado: {nuevo_objeto.dimension}.")
 
+def _validar_indice_clave(indice: int) -> tuple[bool, str]:
+    limite = len(_cajas().listaKeys)
+    if 0 <= indice < limite:
+        return True, ""
+    return False, f"Usa un índice entre 0 y {limite - 1}."
+
+
+def _convertir_posicion(texto: str) -> list[int]:
+    partes = str(texto).strip().split(".")
+    if not partes or any(not parte.isdigit() for parte in partes):
+        raise ValueError("La posición debe contener números separados por puntos.")
+    return [int(parte) for parte in partes]
+
+
+def _validar_posicion(posicion: list[int]) -> tuple[bool, str]:
+    item = _cajas().getItem_ByPosicion(_cajas().listaEstructura, posicion)
+    if item is not None:
+        return True, ""
+    return False, "La posición no existe dentro de la estructura."
+
+
+# =========================================================================
+# 1. CONOCER LA ESTRUCTURA
+def ver_estructura_ejemplo() -> None:
+    print("\nESTRUCTURA DE EJEMPLO")
+    pprint(_cajas().listaEstructura, width=100, sort_dicts=False)
+
+
+def ver_resumen_estructura() -> None:
+    cajas = _cajas()
+    print("\nRESUMEN DE LA ESTRUCTURA")
+    print(f"Filas de primer nivel : {cajas.numFilas}")
+    print(f"Listas internas       : {cajas.numListasInternas}")
+    print(f"Numero de claves      : {len(cajas.listaKeys)}")
+    print(f"Prefijos validos      : {cajas.get_lst_valid_char()}")
+
+
+def ver_claves_planas() -> None:
+    print("\nCLAVES EN ORDEN DE RECORRIDO")
+    for indice, clave in enumerate(_cajas().listaKeys):
+        print(f"[{indice:02}] {clave}")
+
+
+def ver_indice_clave_posicion() -> None:
+    print("\nINDICE COMPLETO: CLAVE -> POSICION")
+    for clave, posicion in _cajas().dictEstructura.items():
+        print(f"{clave:<6} -> {posicion}")
+
+
+def ver_valores_actuales() -> None:
+    print("\nLISTA DE VALORES ACTUALES")
+    pprint(_cajas().get_VALStrcTK(), width=100, sort_dicts=False)
+
+
+def ver_estado_completo() -> None:
+    print(_cajas())
+
+
+# =========================================================================
+# 2. CONSULTAR LA ESTRUCTURA
+def obtener_fila() -> None:
     _terminal.pedir_datos_user(
-        titulo="Crear tablero Franky",
-        campos=campos,
-        al_completar=completar,
-        descripcion="Crea un tablero nuevo y sustituye el tablero actual.",
-        texto_boton="Crear tablero",
-    )
-
-def iniciar_tablero() -> None:
-    campos = [
-        {
-            "nombre": "valor",
-            "etiqueta": "Valor inicial para todas las celdas",
-            "tipo": "LITERAL",
-            "ejemplo": "-",
-            "obligatorio": False,
-            "valor_por_defecto": "",
-        },
-        {
-            "nombre": "confirmar",
-            "etiqueta": "Confirmar inicialización",
-            "tipo": bool,
-            "valor_inicial": "si",
-            "opciones": [
-                {"valor": "si", "etiqueta": "Sí, inicializar"},
-                {"valor": "no", "etiqueta": "No, cancelar"},
-            ],
-        },
-    ]
-
-    def completar(datos: dict[str, Any]) -> None:
-        if not datos["confirmar"]:
-            print("Inicializacion cancelada.")
-            return
-        _objeto.iniciar(valor=datos["valor"])
-        print("Tablero inicializado.")
-
-    _terminal.pedir_datos_user(
-        titulo="Inicializar tablero",
-        campos=campos,
-        al_completar=completar,
-        descripcion="Coloca el mismo valor inicial en todas las celdas.",
-        texto_boton="Inicializar",
-    )
-
-def mode_excel() -> None:
-    def completar(datos: dict[str, Any]) -> None:
-        activo = _objeto.set_excel(b_excel=datos["activo"])
-        print(f"Modo Excel {'activado' if activo else 'desactivado'}.")
-
-    _terminal.pedir_datos_user(
-        titulo="Cambiar modo Excel",
+        titulo="Obtener fila",
         campos=[
             {
-                "nombre": "activo",
-                "etiqueta": "Estado del modo Excel",
-                "tipo": bool,
-                "valor_inicial": "si",
-                "opciones": [
-                    {"valor": "si", "etiqueta": "Activado"},
-                    {"valor": "no", "etiqueta": "Desactivado"},
-                ],
+                "nombre": "indice",
+                "etiqueta": "Índice de la fila",
+                "tipo": int,
+                "ejemplo": "1",
+                "validador": _validar_fila,
             }
         ],
-        al_completar=completar,
-        descripcion="Activa o desactiva las referencias de filas y columnas.",
-        texto_boton="Cambiar modo",
+        al_completar=_obtener_fila,
+        texto_boton="Obtener fila",
     )
 
-# ■ IMPRESION
-def info_IMPRIMIR() -> None:
-    print(
-        "IMPRIMIR\n"
-        "MAX ajusta cada columna al contenido; \nLITERAL usa ancho de columna 0; \n"
-        "FIXED usa un ancho de columna fijo ; \nLISTA permite un ancho por columna.\n"
-        "Desde/Hasta permite imprimir un rango de filas y columnas con las opciones anteriores."
-    )
 
-def print_max() -> None:
-    def completar(datos: dict[str, Any]) -> bool:
-        _objeto.imprimir(sp_between=datos["espacio"])
-        return True
+def _obtener_fila(datos: dict[str, Any]) -> None:
+    indice = datos["indice"]
+    print(f"Fila {indice}: {_cajas().getFila(indice)}")
 
+
+def buscar_posicion() -> None:
     _terminal.pedir_datos_user(
-        titulo="Imprimir modo MAX",
-        campos=[ { "nombre": "espacio", "etiqueta": "Espacio entre columnas","tipo": int,"ejemplo": "2", } ],
-        al_completar=completar,
-        texto_boton="Imprimir",
-    )
-
-def print_literal() -> None:
-    def completar(datos: dict[str, Any]) -> None:
-        _objeto.imprimir(ancho_columna=0, sp_between=datos["espacio"])
-
-    _terminal.pedir_datos_user(
-        titulo="Imprimir modo literal o mosaico",
-        campos=[ { "nombre": "espacio", "etiqueta": "Espacio entre columnas", "tipo": int, "ejemplo": "1", } ],
-        al_completar=completar,
-        texto_boton="Imprimir",
-    )
-
-def print_fixed() -> None:
-    campos = [
-        {"nombre": "ancho", "etiqueta": "Ancho fijo de las columnas", "tipo": int, "ejemplo": "8"},
-        {"nombre": "espacio", "etiqueta": "Espacio entre columnas", "tipo": int, "ejemplo": "2"},
-    ]
-
-    def completar(datos: dict[str, Any]) -> None:
-        _objeto.imprimir(
-            ancho_columna=datos["ancho"],
-            sp_between=datos["espacio"],
-        )
-
-    _terminal.pedir_datos_user(
-        titulo="Imprimir modo FIXED",
-        campos=campos,
-        al_completar=completar,
-        descripcion="Aplica el mismo ancho a todas las columnas.",
-        texto_boton="Imprimir",
-    )
-
-def print_personal() -> None:
-    campos = [
-        {"nombre": "anchos", "etiqueta": "Lista de anchos", "tipo": list, "ejemplo": "3, 5, 8"},
-        {"nombre": "resto", "etiqueta": "Ancho del resto (opcional)", "tipo": int, "ejemplo": "6", "obligatorio": False},
-        {"nombre": "espacio", "etiqueta": "Espacio entre columnas", "tipo": int, "ejemplo": "2"},
-    ]
-
-    def completar(datos: dict[str, Any]) -> None:
-        _objeto.imprimir(
-            lista=[int(ancho) for ancho in datos["anchos"]],
-            ancho_columna=datos["resto"],
-            sp_between=datos["espacio"],
-        )
-
-    _terminal.pedir_datos_user(
-        titulo="Imprimir con lista de anchos",
-        campos=campos,
-        al_completar=completar,
-        descripcion="Define anchos particulares para las primeras columnas.",
-        texto_boton="Imprimir",
-    )
-
-def print_from_to() -> None:
-    campos = [
-        {"nombre": "desde", "etiqueta": "Fila inicial (opcional)", "tipo": int, "ejemplo": "0", "obligatorio": False},
-        {"nombre": "hasta", "etiqueta": "Fila final (opcional)", "tipo": int, "ejemplo": "5", "obligatorio": False},
-        {"nombre": "anchos", "etiqueta": "Lista de anchos (opcional)", "tipo": list, "ejemplo": "3, 5, 8", "obligatorio": False},
-        {"nombre": "ancho", "etiqueta": "Ancho fijo (opcional)", "tipo": int, "ejemplo": "8", "obligatorio": False},
-        {"nombre": "espacio", "etiqueta": "Espacio entre columnas", "tipo": int, "ejemplo": "2"},
-    ]
-
-    def completar(datos: dict[str, Any]) -> None:
-        _objeto.imprimir(
-            fila_from=datos["desde"] if datos["desde"] is not None else 0,
-            fila_to=datos["hasta"],
-            lista=[int(ancho) for ancho in datos["anchos"]] if datos["anchos"] else None,
-            ancho_columna=datos["ancho"],
-            sp_between=datos["espacio"],
-        )
-
-    _terminal.pedir_datos_user(
-        titulo="Imprimir desde una fila hasta otra",
-        campos=campos,
-        al_completar=completar,
-        descripcion="Combina el intervalo de filas con las opciones de anchura.",
-        texto_boton="Imprimir",
-    )
-
-# ■ CONSULTAS GET
-def info_GETTING() -> None:
-    print(
-        "GET permite obtener celdas o valores por nombre, fila, columna "
-        "y rangos de filas o columnas. Los indices empiezan en 0."
-    )
-
-def get_celda() -> None:
-    campos = [
-        {"nombre": "celda", "etiqueta": "Nombre de celda", "tipo": str, "ejemplo": "B:2"},
-        {
-            "nombre": "tipo",
-            "etiqueta": "Resultado que quieres obtener",
-            "tipo": "BETWEEN",
-            "valor_inicial": "1",
-            "opciones": [
-                {"valor": "1", "etiqueta": "Valor de la celda"},
-                {"valor": "2", "etiqueta": "Objeto Celda"},
-            ],
-        },
-    ]
-
-    def completar(datos: dict[str, Any]) -> None:
-        resultado = _objeto.getting(celda=datos["celda"], b_valor=datos["tipo"] == "1")
-        print(resultado if resultado is not None else "Celda no encontrada.")
-
-    _terminal.pedir_datos_user(
-        titulo="Obtener valor u objeto por celda",
-        campos=campos,
-        al_completar=completar,
-        descripcion="Consulta una celda utilizando su nombre.",
-        texto_boton="Obtener",
-    )
-
-def get_fila_columna() -> None:
-    campos = [
-        {"nombre": "fila", "etiqueta": "Fila", "tipo": int, "ejemplo": "2"},
-        {"nombre": "columna", "etiqueta": "Columna (número o letra)", "tipo": "LITERAL", "ejemplo": "B"},
-    ]
-
-    def completar(datos: dict[str, Any]) -> None:
-        resultado = _objeto.getting(
-            fila=datos["fila"], columna=datos["columna"], b_valor=False
-        )
-        print(resultado if resultado is not None else "Celda no encontrada.")
-
-    _terminal.pedir_datos_user(
-        titulo="Obtener celda por fila y columna",
-        campos=campos,
-        al_completar=completar,
-        texto_boton="Obtener",
-    )
-
-def get_fila() -> None:
-    campos = [
-        {"nombre": "desde", "etiqueta": "Fila inicial", "tipo": int, "ejemplo": "0"},
-        {"nombre": "hasta", "etiqueta": "Fila final", "tipo": int, "ejemplo": "3"},
-    ]
-
-    def completar(datos: dict[str, Any]) -> None:
-        print(_objeto.getting(
-            fila=datos["desde"], fila_to=datos["hasta"], b_valor=True
-        ))
-
-    _terminal.pedir_datos_user(
-        titulo="Obtener filas",
-        campos=campos,
-        al_completar=completar,
-        texto_boton="Obtener",
-    )
-
-def get_columna() -> None:
-    campos = [
-        {"nombre": "desde", "etiqueta": "Columna inicial", "tipo": int, "ejemplo": "0"},
-        {"nombre": "hasta", "etiqueta": "Columna final", "tipo": int, "ejemplo": "3"},
-    ]
-
-    def completar(datos: dict[str, Any]) -> None:
-        print(_objeto.getting(
-            columna=datos["desde"], columna_to=datos["hasta"], b_valor=True
-        ))
-
-    _terminal.pedir_datos_user(
-        titulo="Obtener columnas",
-        campos=campos,
-        al_completar=completar,
-        texto_boton="Obtener",
-    )
-
-def get_matriz_values() -> None:
-    print(_objeto.get_values())
-
-# ■ ESCRITURA PUSH
-def info_push() -> None:
-    print(
-        "PUSH introduce valores, listas o matrices desde una celda. "
-        "Las listas pueden escribirse en horizontal (X) o vertical (Y)."
-    )
-
-def matriz_to_tablero() -> None:
-    campos = [
-        {"nombre": "celda", "etiqueta": "Celda inicial", "tipo": str, "ejemplo": "A:0"},
-        {"nombre": "matriz", "etiqueta": "Matriz", "tipo": "MATRIX", "ejemplo": "[[1, 2], [3, 4]]"},
-    ]
-
-    def completar(datos: dict[str, Any]) -> None:
-        _objeto.push(data_push=datos["matriz"], celda_inicio=datos["celda"])
-        _objeto.imprimir(ancho_columna=0, sp_between=0)
-
-    _terminal.pedir_datos_user(
-        titulo="Insertar matriz",
-        campos=campos,
-        al_completar=completar,
-        descripcion="Escribe una lista de listas y elige su celda inicial.",
-        texto_boton="Insertar matriz",
-    )
-
-def push_lista() -> None:
-    campos = [
-        {"nombre": "lista", "etiqueta": "Lista", "tipo": list, "ejemplo": "1, 2, 3"},
-        {"nombre": "celda", "etiqueta": "Celda inicial", "tipo": str, "ejemplo": "A:0"},
-        {
-            "nombre": "eje",
-            "etiqueta": "Dirección",
-            "tipo": "BETWEEN",
-            "valor_inicial": "X",
-            "opciones": [
-                {"valor": "X", "etiqueta": "X — Horizontal"},
-                {"valor": "Y", "etiqueta": "Y — Vertical"},
-            ],
-        },
-    ]
-
-    def completar(datos: dict[str, Any]) -> None:
-        _objeto.push(
-            data_push=datos["lista"], celda_inicio=datos["celda"],
-            b_lineal=True, eje=datos["eje"],
-        )
-
-    _terminal.pedir_datos_user(
-        titulo="Insertar lista",
-        campos=campos,
-        al_completar=completar,
-        descripcion="Introduce una lista en horizontal o vertical.",
-        texto_boton="Insertar lista",
-    )
-
-def push_valor_over_fila() -> None:
-    campos = [
-        {"nombre": "fila", "etiqueta": "Fila", "tipo": int, "ejemplo": "2"},
-        {"nombre": "valor", "etiqueta": "Valor", "tipo": "LITERAL", "ejemplo": "Pendiente"},
-    ]
-
-    def completar(datos: dict[str, Any]) -> None:
-        celda = _objeto.getting(celda=f"{_objeto.celda_inicio.letra}:{datos['fila']}")
-        if not celda:
-            print("Fila no encontrada.")
-            return
-        _objeto.push(
-            data_push=datos["valor"], celda_inicio=celda.nombre_celda,
-            b_lineal=False, eje="X", repetir=True,
-        )
-
-    _terminal.pedir_datos_user(
-        titulo="Repetir valor sobre una fila",
-        campos=campos,
-        al_completar=completar,
-        texto_boton="Insertar valor",
-    )
-
-def push_valor_over_columna() -> None:
-    campos = [
-        {"nombre": "columna", "etiqueta": "Columna", "tipo": int, "ejemplo": "2"},
-        {"nombre": "valor", "etiqueta": "Valor", "tipo": "LITERAL", "ejemplo": "Pendiente"},
-    ]
-
-    def completar(datos: dict[str, Any]) -> None:
-        celda = _objeto.getting(columna=datos["columna"], fila=0)
-        if not celda:
-            print("Columna no encontrada.")
-            return
-        _objeto.push(
-            data_push=datos["valor"], celda_inicio=celda.nombre_celda,
-            b_lineal=False, eje="Y", repetir=True,
-        )
-
-    _terminal.pedir_datos_user(
-        titulo="Repetir valor sobre una columna",
-        campos=campos,
-        al_completar=completar,
-        texto_boton="Insertar valor",
-    )
-
-def push_celda() -> None:
-    campos = [
-        {"nombre": "celda", "etiqueta": "Celda inicial", "tipo": str, "ejemplo": "C:3"},
-        {"nombre": "valor", "etiqueta": "Valor", "tipo": "LITERAL", "ejemplo": "Hola Franky"},
-        {
-            "nombre": "modo",
-            "etiqueta": "Tratamiento del texto",
-            "tipo": "BETWEEN",
-            "valor_inicial": "C",
-            "opciones": [
-                {"valor": "C", "etiqueta": "Conservar la cadena"},
-                {"valor": "L", "etiqueta": "Separar el texto"},
-            ],
-        },
-    ]
-
-    def completar(datos: dict[str, Any]) -> None:
-        _objeto.push(
-            data_push=datos["valor"],
-            celda_inicio=datos["celda"],
-            b_lineal=datos["modo"] == "L",
-        )
-
-    _terminal.pedir_datos_user(
-        titulo="Insertar valor por nombre de celda",
-        campos=campos,
-        al_completar=completar,
-        texto_boton="Insertar valor",
-    )
-
-def push_fila_columna() -> None:
-    campos = [
-        {"nombre": "fila", "etiqueta": "Fila", "tipo": int, "ejemplo": "2"},
-        {"nombre": "columna", "etiqueta": "Columna", "tipo": int, "ejemplo": "3"},
-        {"nombre": "valor", "etiqueta": "Valor", "tipo": "LITERAL", "ejemplo": "Hola"},
-    ]
-
-    def completar(datos: dict[str, Any]) -> None:
-        celda = _objeto.getting(fila=datos["fila"], columna=datos["columna"])
-        if not celda:
-            print("Celda no encontrada.")
-            return
-        _objeto.push(
-            data_push=datos["valor"], celda_inicio=celda.nombre_celda, b_lineal=False
-        )
-
-    _terminal.pedir_datos_user(
-        titulo="Insertar valor por fila y columna",
-        campos=campos,
-        al_completar=completar,
-        texto_boton="Insertar valor",
-    )
-
-# ■ BORRADO
-def info_DEL() -> None:
-    print("DEL repone el valor inicial de una celda, una fila o una columna.")
-
-def del_celda() -> None:
-    campos = [
-        {"nombre": "fila", "etiqueta": "Fila a borrar", "tipo": int, "ejemplo": "2"},
-        {"nombre": "columna", "etiqueta": "Columna a borrar (número o letra)", "tipo": "LITERAL", "ejemplo": "B"},
-    ]
-
-    def completar(datos: dict[str, Any]) -> None:
-        _objeto.delete(fila=datos["fila"], columna=datos["columna"])
-
-    _terminal.pedir_datos_user(
-        titulo="Borrar una celda",
-        campos=campos,
-        al_completar=completar,
-        descripcion="La celda recuperará el valor inicial del tablero.",
-        texto_boton="Borrar celda",
-    )
-
-def del_fila() -> None:
-    campos = [
-        {"nombre": "fila", "etiqueta": "Fila a borrar", "tipo": int, "ejemplo": "2"},
-        {
-            "nombre": "confirmar",
-            "etiqueta": "Confirmar borrado",
-            "tipo": bool,
-            "valor_inicial": "no",
-            "opciones": [
-                {"valor": "no", "etiqueta": "No, conservar la fila"},
-                {"valor": "si", "etiqueta": "Sí, borrar la fila"},
-            ],
-        },
-    ]
-
-    def completar(datos: dict[str, Any]) -> None:
-        if datos["confirmar"]:
-            _objeto.delete(fila=datos["fila"])
-            print("Fila borrada.")
-        else:
-            print("Borrado cancelado.")
-
-    _terminal.pedir_datos_user(
-        titulo="Borrar una fila",
-        campos=campos,
-        al_completar=completar,
-        descripcion="Todos sus valores volverán al valor inicial.",
-        texto_boton="Aplicar",
-    )
-
-def del_columna() -> None:
-    campos = [
-        {"nombre": "columna", "etiqueta": "Columna a borrar (número o letra)", "tipo": "LITERAL", "ejemplo": "B"},
-        {
-            "nombre": "confirmar",
-            "etiqueta": "Confirmar borrado",
-            "tipo": bool,
-            "valor_inicial": "no",
-            "opciones": [
-                {"valor": "no", "etiqueta": "No, conservar la columna"},
-                {"valor": "si", "etiqueta": "Sí, borrar la columna"},
-            ],
-        },
-    ]
-
-    def completar(datos: dict[str, Any]) -> None:
-        if not datos["confirmar"]:
-            print("Borrado cancelado.")
-            return
-        celda = _objeto.get_celda(fila=0, columna=datos["columna"])
-        if not celda:
-            print("Columna no encontrada.")
-            return
-        _objeto.delete(columna=celda.columna)
-        print("Columna borrada.")
-
-    _terminal.pedir_datos_user(
-        titulo="Borrar una columna",
-        campos=campos,
-        al_completar=completar,
-        descripcion="Todos sus valores volverán al valor inicial.",
-        texto_boton="Aplicar",
-    )
-
-# ■ RANGOS
-def info_RANGO() -> None:
-    print(
-        "Un rango agrupa celdas con nombre, celda inicial y dimension. "
-        "Puede consultarse, imprimirse, eliminarse y sincronizarse con PULL."
-    )
-
-def crear_rango() -> None:
-    campos = [
-        {"nombre": "nombre", "etiqueta": "Nombre del rango", "tipo": str, "ejemplo": "zona_ventas"},
-        {"nombre": "celda", "etiqueta": "Celda inicial", "tipo": str, "ejemplo": "A:0"},
-        {"nombre": "dimension", "etiqueta": "Dimensión o celda final", "tipo": str, "ejemplo": "3x4 o M:8"},
-    ]
-
-    def completar(datos: dict[str, Any]) -> None:
-        rango = _objeto.crear_rango(
-            nombre=datos["nombre"], celda_inicio=datos["celda"], dimension=datos["dimension"]
-        )
-        print("Rango creado." if rango else "No se pudo crear el rango.")
-
-    _terminal.pedir_datos_user(
-        titulo="Crear rango",
-        campos=campos,
-        al_completar=completar,
-        descripcion="Crea un rango con nombre dentro del tablero actual.",
-        texto_boton="Crear rango",
-    )
-
-def buscar_rango() -> None:
-    def completar(datos: dict[str, Any]) -> None:
-        nombre = datos["nombre"]
-        resultado = _objeto if not nombre else _objeto.buscar_rango(nombre_rango=nombre)
-        print(resultado if resultado else "Rango no encontrado.")
-
-    _terminal.pedir_datos_user(
-        titulo="Buscar rango",
+        titulo="Buscar posición de una clave",
         campos=[
             {
-                "nombre": "nombre",
-                "etiqueta": "Nombre del rango",
+                "nombre": "clave",
+                "etiqueta": "Clave de la estructura",
                 "tipo": str,
-                "ejemplo": "zona_ventas",
+                "ejemplo": "f:A",
+                "validador": _validar_clave,
+            }
+        ],
+        al_completar=_buscar_posicion,
+        texto_boton="Buscar posición",
+    )
+
+
+def _buscar_posicion(datos: dict[str, Any]) -> None:
+    clave = datos["clave"]
+    print(f"Posicion de {clave}: {_cajas().getPosicion_ByObj(clave)}")
+
+
+def obtener_item_por_posicion() -> None:
+    _terminal.pedir_datos_user(
+        titulo="Obtener item por posición",
+        campos=[
+            {
+                "nombre": "posicion",
+                "etiqueta": "Ruta separada por puntos",
+                "tipo": str,
+                "ejemplo": "0.1.0.1",
+                "convertidor": _convertir_posicion,
+                "validador": _validar_posicion,
+            }
+        ],
+        al_completar=_obtener_item_por_posicion,
+        descripcion="Cada número representa un índice dentro de la lista anidada.",
+        texto_boton="Obtener item",
+    )
+
+
+def _obtener_item_por_posicion(datos: dict[str, Any]) -> None:
+    posicion = datos["posicion"]
+    item = _cajas().getItem_ByPosicion(_cajas().listaEstructura, posicion)
+    print(f"Item en {posicion}: {item}")
+
+
+def obtener_valor_por_clave() -> None:
+    _terminal.pedir_datos_user(
+        titulo="Obtener valor por clave",
+        campos=[
+            {
+                "nombre": "clave",
+                "etiqueta": "Clave de la estructura",
+                "tipo": str,
+                "ejemplo": "c:4",
+                "validador": _validar_clave,
+            }
+        ],
+        al_completar=_obtener_valor_por_clave,
+        texto_boton="Obtener valor",
+    )
+
+
+def _obtener_valor_por_clave(datos: dict[str, Any]) -> None:
+    clave = datos["clave"]
+    print(f"Valor de {clave}: {_cajas().getValue(clave)}")
+
+
+def obtener_valor_por_indice() -> None:
+    _terminal.pedir_datos_user(
+        titulo="Obtener valor por índice",
+        campos=[
+            {
+                "nombre": "indice",
+                "etiqueta": "Índice de la clave",
+                "tipo": int,
+                "ejemplo": "3",
+                "validador": _validar_indice_clave,
+            }
+        ],
+        al_completar=_obtener_valor_por_indice,
+        texto_boton="Obtener valor",
+    )
+
+
+def _obtener_valor_por_indice(datos: dict[str, Any]) -> None:
+    indice = datos["indice"]
+    clave = _cajas().listaKeys[indice]
+    print(f"Indice {indice} -> {clave} -> {_cajas().getValue(clave)}")
+
+
+# =========================================================================
+# 3. MODIFICAR LOS VALORES
+def actualizar_valor() -> None:
+    _terminal.pedir_datos_user(
+        titulo="Actualizar un valor",
+        campos=[
+            {
+                "nombre": "clave",
+                "etiqueta": "Clave que quieres actualizar",
+                "tipo": str,
+                "ejemplo": "f:3",
+                "validador": _validar_clave,
+            },
+            {
+                "nombre": "valor",
+                "etiqueta": "Nuevo valor",
+                "tipo": str,
+                "ejemplo": "Nuevo contenido",
                 "obligatorio": False,
                 "valor_por_defecto": "",
-            }
+                "limpiar": False,
+            },
         ],
-        al_completar=completar,
-        texto_boton="Buscar",
+        al_completar=_actualizar_valor,
+        texto_boton="Actualizar valor",
     )
 
-def delete_rango() -> None:
-    def completar(datos: dict[str, Any]) -> None:
-        resultado = _objeto.delete(rango=datos["nombre"], b_rango=True)
-        print(resultado if resultado else "Rango no encontrado.")
 
-    _terminal.pedir_datos_user(
-        titulo="Eliminar rango",
-        campos=[
-            {"nombre": "nombre", "etiqueta": "Nombre del rango a eliminar", "tipo": str, "ejemplo": "zona_ventas"}
-        ],
-        al_completar=completar,
-        texto_boton="Eliminar rango",
-    )
+def _actualizar_valor(datos: dict[str, Any]) -> None:
+    clave = datos["clave"]
+    if _cajas().updtVal(clave, datos["valor"]):
+        print(f"Valor actualizado. {clave} -> {_cajas().getValue(clave)}")
+    else:
+        print(f"No se pudo actualizar {clave}.")
 
-def print_rango() -> None:
-    def completar(datos: dict[str, Any]) -> bool:
-        rango = _objeto.buscar_rango(nombre_rango=datos["nombre"])
-        if not rango:
-            print("Rango no encontrado.")
-            return False
-        rango.imprimir(sp_between=2)
-        return True
 
-    _terminal.pedir_datos_user(
-        titulo="Imprimir rango",
-        campos=[
-            {"nombre": "nombre", "etiqueta": "Nombre del rango a imprimir", "tipo": str, "ejemplo": "zona_ventas"}
-        ],
-        al_completar=completar,
-        texto_boton="Imprimir",
-    )
+def iniciar_valores_caja() -> None:
+    _cajas().iniValues()
+    print("Todos los valores han sido inicializados a None.")
 
-def ver_info_rangos() -> None:
-    campos = [
-        {"nombre": "nombre", "etiqueta": "Nombre exacto (opcional)", "tipo": str, "ejemplo": "zona_ventas", "obligatorio": False, "valor_por_defecto": ""},
-        {"nombre": "like", "etiqueta": "Filtro parcial LIKE (opcional)", "tipo": str, "ejemplo": "zona", "obligatorio": False, "valor_por_defecto": ""},
-        {"nombre": "flag", "etiqueta": "Flag (opcional)", "tipo": str, "ejemplo": "ROW_SYS", "obligatorio": False, "valor_por_defecto": ""},
-    ]
 
-    def completar(datos: dict[str, Any]) -> None:
-        _objeto.ver_rangos(
-            nombre_rango=datos["nombre"], like_name=datos["like"], flag=datos["flag"]
-        )
+def restaurar_valores_originales() -> None:
+    _cajas().listaValues = copy.deepcopy(_cajas().listaEstructura)
+    print("Los valores vuelven a coincidir con la estructura de ejemplo.")
 
-    _terminal.pedir_datos_user(
-        titulo="Ver información de rangos",
-        campos=campos,
-        al_completar=completar,
-        descripcion="Puedes usar uno de los filtros o dejarlos todos vacíos.",
-        texto_boton="Consultar",
-    )
 
-def pull() -> None:
-    def completar(datos: dict[str, Any]) -> None:
-        if datos["nombre"]:
-            _objeto.pull(rango=datos["nombre"])
-        else:
-            _objeto.pull_all()
-        print("Datos enviados al rango o rangos seleccionados.")
+# =========================================================================
+# 4. RECORRIDOS E IMPRESION
+def ver_base_recursiva() -> None:
+    # Reinicio el contador para que cada ejecucion comience igual.
+    _cajas().cuentaRcsvBase = 0
+    _cajas().BaseRCSV(_cajas().listaEstructura)
 
-    _terminal.pedir_datos_user(
-        titulo="Llevar datos a rango",
-        campos=[
-            {
-                "nombre": "nombre",
-                "etiqueta": "Nombre del rango",
-                "tipo": str,
-                "ejemplo": "zona_ventas",
-                "obligatorio": False,
-                "valor_por_defecto": "",
-            }
-        ],
-        al_completar=completar,
-        descripcion="Si lo dejas vacío se actualizarán todos los rangos.",
-        texto_boton="Actualizar",
-    )
 
-# ■ MISCELANEA (sin opciones de color)
-def push_masivo() -> None:
-    matriz = [[False, None, "Kun"], [4, 5.5, 6, "Ey You"], [True, 1, "Vygostsky"]]
+def obtener_datos_recursivos() -> None:
+    datos = _cajas().getData_RCSV(_cajas().listaEstructura)
+    pprint(datos, width=120, sort_dicts=False)
 
-    def completar(datos: dict[str, Any]) -> None:
-        _objeto.push(data_push=matriz, celda_inicio=datos["celda"])
-        print(f"Matriz insertada: {matriz}")
-        _objeto.imprimir(ancho_columna=0, sp_between=0)
 
-    _terminal.pedir_datos_user(
-        titulo="Push masivo de ejemplo",
-        campos=[
-            {"nombre": "celda", "etiqueta": "Celda inicial para la matriz", "tipo": str, "ejemplo": "A:0"}
-        ],
-        al_completar=completar,
-        texto_boton="Insertar ejemplo",
-    )
+def imprimir_tabla_datos() -> None:
+    _cajas().imprDiccDATA()
 
-def get_datos_generales() -> None:
-    print(f"Ultima fila usada: {_objeto.last_fila_used()}")
-    print(f"Ultima columna usada: {_objeto.get_last_columna_used()}")
-    print(f"Maximos por columna: {_objeto.get_lst_max_columnas()}")
-    print(f"Longitudes por fila: {_objeto.get_lstlen_valores_xfila()}")
 
-def cambia_cabecera() -> None:
-    def completar(datos: dict[str, Any]) -> None:
-        if not datos["cabecera"]:
-            print("Cabecera sin cambios.")
-            return
-        _objeto.set_head(data_push=datos["cabecera"])
-        print("Cabecera actualizada.")
+# =========================================================================
+# 5. PRUEBAS COMPLETAS
+def ejecutar_pruebas_completas() -> bool:
+    cajas = _cajas()
+    valores_antes = cajas.get_VALStrcTK()
+    resultados: list[tuple[str, bool]] = []
 
-    _terminal.pedir_datos_user(
-        titulo="Cambiar cabecera",
-        campos=[
-            {
-                "nombre": "cabecera",
-                "etiqueta": "Nueva cabecera",
-                "tipo": str,
-                "ejemplo": "Resumen de ventas",
-                "obligatorio": False,
-                "valor_por_defecto": "",
-            }
-        ],
-        al_completar=completar,
-        texto_boton="Cambiar cabecera",
-    )
+    def comprobar(nombre: str, condicion: Any) -> None:
+        resultados.append((nombre, bool(condicion)))
+        estado = "OK" if condicion else "ERROR"
+        print(f"[{estado:<5}] {nombre}")
 
-def cambia_pie() -> None:
-    def completar(datos: dict[str, Any]) -> None:
-        if datos["pie"] is None:
-            print("Pie sin cambios.")
-            return
-        _objeto.set_pie(data_push=datos["pie"])
-        print("Pie actualizado.")
+    print("\nPRUEBA COMPLETA DE CAJAS")
+    try:
+        claves_esperadas = cajas.getListaPlana_ByEstructura(cajas.listaEstructura)
+        comprobar("Aplanar la estructura", claves_esperadas == cajas.listaKeys)
+        comprobar("Todas las claves son unicas", len(set(cajas.listaKeys)) == len(cajas.listaKeys))
+        comprobar("Validar la estructura", cajas.validaEstructura())
+        comprobar("Obtener una fila", cajas.getFila(1) == LISTA_ESTRUCTURA_EJEMPLO[1])
 
-    _terminal.pedir_datos_user(
-        titulo="Cambiar pie",
-        campos=[
-            {
-                "nombre": "pie",
-                "etiqueta": "Nuevo pie",
-                "tipo": list,
-                "ejemplo": "Página 1, Fin",
-                "obligatorio": False,
-            }
-        ],
-        al_completar=completar,
-        descripcion="Escribe una lista Python o varios valores separados por comas.",
-        texto_boton="Cambiar pie",
-    )
+        for clave in cajas.listaKeys:
+            posicion = cajas.getPosicion_ByObj(clave)
+            item = cajas.getItem_ByPosicion(cajas.listaEstructura, posicion)
+            comprobar(f"Localizar {clave}", item == clave)
 
-def set_estilo_marco() -> None:
-    def completar(datos: dict[str, Any]) -> None:
-        _objeto.style(estilo=datos["estilo"])
-        print(f"Estilo cambiado a {datos['estilo']}.")
-        _objeto.imprimir()
+        clave_prueba = cajas.listaKeys[0]
+        posicion_prueba = cajas.getPosicion_ByObj(clave_prueba)
+        valor_esperado = cajas.getItem_ByPosicion(valores_antes, posicion_prueba)
+        comprobar("Consultar un valor", cajas.getValue(clave_prueba) == valor_esperado)
+        comprobar("Actualizar un valor", cajas.updtVal(clave_prueba, "VALOR_DE_PRUEBA"))
+        comprobar("Leer el valor actualizado", cajas.getValue(clave_prueba) == "VALOR_DE_PRUEBA")
+        comprobar("Rechazar una clave inexistente", not cajas.updtVal("c:NO_EXISTE", "X"))
 
-    _terminal.pedir_datos_user(
-        titulo="Cambiar tipo de marco",
-        campos=[
-            {"nombre": "estilo", "etiqueta": "Estilo del marco", "tipo": str, "ejemplo": "unicode"}
-        ],
-        al_completar=completar,
-        descripcion="Estilos disponibles: franky, default, unicode, doble, vacío, moderno y elegante.",
-        texto_boton="Cambiar estilo",
-    )
+        cajas.iniValues()
+        valores_vacios = cajas.getListaPlana_ByEstructura(cajas.get_VALStrcTK())
+        comprobar("Inicializar todos los valores", all(valor is None for valor in valores_vacios))
+
+        datos = cajas.getData_RCSV(cajas.listaEstructura)
+        comprobar("Generar datos recursivos", len(datos) == len(cajas.listaKeys))
+        comprobar("Conservar la estructura original", cajas.listaEstructura == LISTA_ESTRUCTURA_EJEMPLO)
+    except Exception as error:
+        resultados.append((f"Excepcion inesperada: {error}", False))
+        print(f"[ERROR] Excepcion inesperada: {error}")
+    finally:
+        # La prueba no debe cambiar los datos que ya tuviera el usuario.
+        cajas.listaValues = valores_antes
+
+    correctas = sum(resultado for _, resultado in resultados)
+    print(f"\nResultado: {correctas}/{len(resultados)} comprobaciones correctas.")
+    print("Los valores anteriores a la prueba han sido restaurados.")
+    return correctas == len(resultados)
