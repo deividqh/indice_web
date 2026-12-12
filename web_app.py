@@ -7,15 +7,11 @@ from xindex_web.terminal.web_terminal import XindeXWebTerminal
 La estructura se lee desde menu.txt y acciones_by_user aporta las funciones.
 """
 
-# 1. Instanciamos la terminal genérica y el objeto de negocio
-terminal = XindeXWebTerminal(title="Cajas Web")
+# 1. Instanciamos la terminal generica con el titulo de la demostracion
+terminal = XindeXWebTerminal(title="XindeX Web")
 
 
-# 2. El módulo comparte su objeto y la terminal con todas las funciones
-ACCIONES.configurar_acciones(ACCIONES.crear_objeto(), terminal)
-
-
-# 3. Ejemplo usado si el archivo externo no esta disponible
+# 2. Ejemplo usado si el archivo externo no esta disponible
 ARCHIVO_MENU = "by_user/menu.txt"
 MENU_EJEMPLO = """Menu principal
     Primera opcion ► primera_accion
@@ -45,7 +41,7 @@ def cargar_estructura_menu() -> tuple[list[dict], str]:
     return estructura, mensaje
 
 
-# 4. Interpretamos el archivo, construimos XindeX y arrancamos la terminal
+# 3. Interpretamos el archivo, construimos XindeX y arrancamos la terminal
 estructura_menu, mensaje_inicio = cargar_estructura_menu()
 conversor_menu = class_txt_to_menu()
 conversor_menu.puente_to_menu(

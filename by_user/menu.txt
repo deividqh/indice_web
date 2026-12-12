@@ -1,24 +1,11 @@
-CONOCER LA ESTRUCTURA
-    Ver estructura de ejemplo ► ver_estructura_ejemplo
-    Ver resumen ► ver_resumen_estructura
-    Ver claves planas ► ver_claves_planas
-    Ver indice clave-posicion ► ver_indice_clave_posicion
-    Ver valores actuales ► ver_valores_actuales
-    Ver estado completo del objeto ► ver_estado_completo
-CONSULTAR LA ESTRUCTURA
-    Obtener fila ► obtener_fila
-    Buscar posicion de una clave ► buscar_posicion
-    Obtener item por posicion ► obtener_item_por_posicion
-    Obtener valor por clave ► obtener_valor_por_clave
-    Obtener valor por indice ► obtener_valor_por_indice
-MODIFICAR LOS VALORES
-    Actualizar un valor ► actualizar_valor
-    Inicializar valores a None ► iniciar_valores_caja
-    Restaurar valores originales ► restaurar_valores_originales
-    Ver valores actuales ► ver_valores_actuales
-RECORRIDOS E IMPRESION
-    Ver base recursiva ► ver_base_recursiva
-    Ver datos recursivos ► obtener_datos_recursivos
-    Imprimir tabla de datos ► imprimir_tabla_datos
-PRUEBAS COMPLETAS
-    Ejecutar prueba completa automatica ► ejecutar_pruebas_completas
+Historia
+    Historia Medieval
+        Alta Edad Media ► alta_edad
+        Baja Edad Media ► baja_edad
+    Guerra Mundial
+        Primera Guerra Mundial ► primera_guerra_mundial
+        Segunda Guerra Mundial ► segunda_guerra_mundial
+    Guerra Civil Española
+Geografia de España
+    Rios de España ► oceanos
+    Sistemas Montañosos ► montañas

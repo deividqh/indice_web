@@ -16,7 +16,6 @@
         "./xindex_web/terminal/web_terminal.py": "./xindex_web/terminal/web_terminal.py",
 
         "./by_user/__init__.py": "./by_user/__init__.py",
-        "./by_user/classCajasDraw.py": "./by_user/classCajasDraw.py",
         "./by_user/acciones_by_user.py": "./by_user/acciones_by_user.py",
         "./by_user/menu.json": "./by_user/menu.json",
         "./by_user/menu.txt": "./by_user/menu.txt"

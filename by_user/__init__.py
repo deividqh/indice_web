@@ -1,1 +1,1 @@
-"""Modelo, acciones y menú específicos de la aplicación actual."""
+"""Acciones y menu especificos de la aplicacion actual."""
